@@ -1,0 +1,2245 @@
+
+====================================================================================================
+Buffer cache LRU (right segment max 4)
+Device strategy FIFO
+
+Process P1: [('R', 100000), ('W', 2500000), ('R', 100000), ('R', 4000000), ('W', 100250), ('R', 2500000), ('R', 3000000), ('R', 4000000)]
+Process P2: [('R', 1000000), ('R', 3000000), ('W', 1000000), ('R', 4500000), ('R', 1000000), ('W', 2000000), ('R', 3500000), ('R', 50000)]
+Process P3: [('W', 4500000), ('R', 50000), ('R', 1000500), ('R', 4500000), ('R', 2000000), ('R', 50000), ('W', 1500000), ('R', 100000)]
+Process P4: [('R', 2000500), ('R', 4800000), ('R', 200000), ('W', 4800000), ('R', 2000500), ('R', 3500000), ('R', 200000), ('R', 1500000)]
+
+Settings (us): buffers 10, tracks 10000, sectors per track 500
+    syscall read 1000, syscall write 1000, disk interrupt 50, quantum 20000
+    before writing 15000, after reading 15000, track seek 500, rewind seek 10000
+    rotation delay 30000, sector access 120
+
+[       0 us] SCHEDULER: Switch context to process P1
+[       0 us] SCHEDULER: Process P1 invoked read() for sector 100000
+[    1000 us] ... worked for 1000 us in system call, request buffer cache
+[    1000 us] CACHE: Buffer for sector 100000 not found in cache
+[    1000 us] CACHE: Get free buffer
+[    1000 us] DRIVER: Buffer (200:100000) scheduled for I/O (READ), queue: [-:R(200:100000)]
+[    1000 us] DRIVER: Device strategy FIFO chose buffer (200:100000) (oldest request in queue)
+[    1000 us] DRIVER: Move from track 0 to track 200 (direct move), seek 100000 us, rotation delay 30000 us, sector access 120 us
+[    1000 us] DRIVER: Next interrupt from disk will be at 131120 us
+[    1000 us] SCHEDULER: Block process P1
+[    1000 us] SCHEDULER: Switch context to process P2
+[    1000 us] SCHEDULER: Process P2 invoked read() for sector 1000000
+[    2000 us] ... worked for 1000 us in system call, request buffer cache
+[    2000 us] CACHE: Buffer for sector 1000000 not found in cache
+[    2000 us] CACHE: Get free buffer
+[    2000 us] DRIVER: Buffer (2000:1000000) scheduled for I/O (READ), queue: [-:R(2000:1000000)]
+[    2000 us] SCHEDULER: Block process P2
+[    2000 us] SCHEDULER: Switch context to process P3
+[    2000 us] SCHEDULER: User mode for process P3
+[   17000 us] ... worked for 15000 us in user mode (completed)
+[   17000 us] SCHEDULER: Process P3 invoked write() for sector 4500000
+[   18000 us] ... worked for 1000 us in system call, request buffer cache
+[   18000 us] CACHE: Buffer for sector 4500000 not found in cache
+[   18000 us] CACHE: Get free buffer
+[   18000 us] DRIVER: Buffer (9000:4500000) scheduled for I/O (READ), queue: [-:R(2000:1000000), -:R(9000:4500000)]
+[   18000 us] SCHEDULER: Block process P3
+[   18000 us] SCHEDULER: Switch context to process P4
+[   18000 us] SCHEDULER: Process P4 invoked read() for sector 2000500
+[   19000 us] ... worked for 1000 us in system call, request buffer cache
+[   19000 us] CACHE: Buffer for sector 2000500 not found in cache
+[   19000 us] CACHE: Get free buffer
+[   19000 us] DRIVER: Buffer (4001:2000500) scheduled for I/O (READ), queue: [-:R(2000:1000000), -:R(9000:4500000), -:R(4001:2000500)]
+[   19000 us] SCHEDULER: Block process P4
+[   19000 us] SCHEDULER: Scheduler has nothing to do for 112120 us
+[  131120 us] DRIVER: Interrupt from disk, processor was idle
+[  131120 us] DRIVER: Completed I/O (READ) for buffer (200:100000)
+[  131120 us] CACHE: Buffer (200:100000) added to cache
+[  131120 us] CACHE: List 1 [(200:100000)] | List 2 []
+[  131120 us] SCHEDULER: Wake up process P1
+[  131170 us] ... worked for 50 us in disk interrupt handler
+[  131170 us] DRIVER: Device strategy FIFO chose buffer (2000:1000000) (oldest request in queue)
+[  131170 us] DRIVER: Move from track 200 to track 2000 (direct move), seek 900000 us, rotation delay 30000 us, sector access 120 us
+[  131170 us] DRIVER: Next interrupt from disk will be at 1061290 us
+[  131170 us] SCHEDULER: Switch context to process P1
+[  131170 us] SCHEDULER: Process P1 continues system call, request buffer cache
+[  131170 us] CACHE: Buffer (200:100000) found in cache
+[  131170 us] CACHE: List 1 [(200:100000)] | List 2 []
+[  131170 us] SCHEDULER: User mode for process P1
+[  146170 us] ... worked for 15000 us in user mode (completed)
+[  146170 us] SCHEDULER: User mode for process P1
+[  151170 us] ... worked for 5000 us in user mode
+[  151170 us] SCHEDULER: Quantum of process P1 is over, move it to the end of RunQ
+[  151170 us] SCHEDULER: Switch context to process P1
+[  161170 us] ... worked for 10000 us in user mode (completed)
+[  161170 us] SCHEDULER: Process P1 invoked write() for sector 2500000
+[  162170 us] ... worked for 1000 us in system call, request buffer cache
+[  162170 us] CACHE: Buffer for sector 2500000 not found in cache
+[  162170 us] CACHE: Get free buffer
+[  162170 us] DRIVER: Buffer (5000:2500000) scheduled for I/O (READ), queue: [-:R(9000:4500000), -:R(4001:2000500), -:R(5000:2500000)]
+[  162170 us] SCHEDULER: Block process P1
+[  162170 us] SCHEDULER: Scheduler has nothing to do for 899120 us
+[ 1061290 us] DRIVER: Interrupt from disk, processor was idle
+[ 1061290 us] DRIVER: Completed I/O (READ) for buffer (2000:1000000)
+[ 1061290 us] CACHE: Buffer (2000:1000000) added to cache
+[ 1061290 us] CACHE: List 1 [(2000:1000000), (200:100000)] | List 2 []
+[ 1061290 us] SCHEDULER: Wake up process P2
+[ 1061340 us] ... worked for 50 us in disk interrupt handler
+[ 1061340 us] DRIVER: Device strategy FIFO chose buffer (9000:4500000) (oldest request in queue)
+[ 1061340 us] DRIVER: Move from track 2000 to track 9000 (move through the last track), seek 509500 us, rotation delay 30000 us, sector access 120 us
+[ 1061340 us] DRIVER: Next interrupt from disk will be at 1600960 us
+[ 1061340 us] SCHEDULER: Switch context to process P2
+[ 1061340 us] SCHEDULER: Process P2 continues system call, request buffer cache
+[ 1061340 us] CACHE: Buffer (2000:1000000) found in cache
+[ 1061340 us] CACHE: List 1 [(2000:1000000), (200:100000)] | List 2 []
+[ 1061340 us] SCHEDULER: User mode for process P2
+[ 1076340 us] ... worked for 15000 us in user mode (completed)
+[ 1076340 us] SCHEDULER: Process P2 invoked read() for sector 3000000
+[ 1077340 us] ... worked for 1000 us in system call, request buffer cache
+[ 1077340 us] CACHE: Buffer for sector 3000000 not found in cache
+[ 1077340 us] CACHE: Get free buffer
+[ 1077340 us] DRIVER: Buffer (6000:3000000) scheduled for I/O (READ), queue: [-:R(4001:2000500), -:R(5000:2500000), -:R(6000:3000000)]
+[ 1077340 us] SCHEDULER: Block process P2
+[ 1077340 us] SCHEDULER: Scheduler has nothing to do for 523620 us
+[ 1600960 us] DRIVER: Interrupt from disk, processor was idle
+[ 1600960 us] DRIVER: Completed I/O (READ) for buffer (9000:4500000)
+[ 1600960 us] CACHE: Buffer (9000:4500000) added to cache
+[ 1600960 us] CACHE: List 1 [(9000:4500000), (2000:1000000), (200:100000)] | List 2 []
+[ 1600960 us] SCHEDULER: Wake up process P3
+[ 1601010 us] ... worked for 50 us in disk interrupt handler
+[ 1601010 us] DRIVER: Device strategy FIFO chose buffer (4001:2000500) (oldest request in queue)
+[ 1601010 us] DRIVER: Move from track 9000 to track 4001 (move through the first track), seek 2010500 us, rotation delay 30000 us, sector access 120 us
+[ 1601010 us] DRIVER: Next interrupt from disk will be at 3641630 us
+[ 1601010 us] SCHEDULER: Switch context to process P3
+[ 1601010 us] SCHEDULER: Process P3 continues system call, request buffer cache
+[ 1601010 us] CACHE: Buffer (9000:4500000) found in cache
+[ 1601010 us] SCHEDULER: Process P3 modified buffer (9000:4500000)
+[ 1601010 us] CACHE: List 1 [(9000:4500000), (2000:1000000), (200:100000)] | List 2 []
+[ 1601010 us] SCHEDULER: Process P3 invoked read() for sector 50000
+[ 1602010 us] ... worked for 1000 us in system call, request buffer cache
+[ 1602010 us] CACHE: Buffer for sector 50000 not found in cache
+[ 1602010 us] CACHE: Get free buffer
+[ 1602010 us] DRIVER: Buffer (100:50000) scheduled for I/O (READ), queue: [-:R(5000:2500000), -:R(6000:3000000), -:R(100:50000)]
+[ 1602010 us] SCHEDULER: Block process P3
+[ 1602010 us] SCHEDULER: Scheduler has nothing to do for 2039620 us
+[ 3641630 us] DRIVER: Interrupt from disk, processor was idle
+[ 3641630 us] DRIVER: Completed I/O (READ) for buffer (4001:2000500)
+[ 3641630 us] CACHE: Buffer (4001:2000500) added to cache
+[ 3641630 us] CACHE: List 1 [(4001:2000500), (9000:4500000), (2000:1000000), (200:100000)] | List 2 []
+[ 3641630 us] SCHEDULER: Wake up process P4
+[ 3641680 us] ... worked for 50 us in disk interrupt handler
+[ 3641680 us] DRIVER: Device strategy FIFO chose buffer (5000:2500000) (oldest request in queue)
+[ 3641680 us] DRIVER: Move from track 4001 to track 5000 (direct move), seek 499500 us, rotation delay 30000 us, sector access 120 us
+[ 3641680 us] DRIVER: Next interrupt from disk will be at 4171300 us
+[ 3641680 us] SCHEDULER: Switch context to process P4
+[ 3641680 us] SCHEDULER: Process P4 continues system call, request buffer cache
+[ 3641680 us] CACHE: Buffer (4001:2000500) found in cache
+[ 3641680 us] CACHE: List 1 [(4001:2000500), (9000:4500000), (2000:1000000), (200:100000)] | List 2 []
+[ 3641680 us] SCHEDULER: User mode for process P4
+[ 3656680 us] ... worked for 15000 us in user mode (completed)
+[ 3656680 us] SCHEDULER: Process P4 invoked read() for sector 4800000
+[ 3657680 us] ... worked for 1000 us in system call, request buffer cache
+[ 3657680 us] CACHE: Buffer for sector 4800000 not found in cache
+[ 3657680 us] CACHE: Get free buffer
+[ 3657680 us] DRIVER: Buffer (9600:4800000) scheduled for I/O (READ), queue: [-:R(6000:3000000), -:R(100:50000), -:R(9600:4800000)]
+[ 3657680 us] SCHEDULER: Block process P4
+[ 3657680 us] SCHEDULER: Scheduler has nothing to do for 513620 us
+[ 4171300 us] DRIVER: Interrupt from disk, processor was idle
+[ 4171300 us] DRIVER: Completed I/O (READ) for buffer (5000:2500000)
+[ 4171300 us] CACHE: Buffer (5000:2500000) added to cache
+[ 4171300 us] CACHE: List 1 [(5000:2500000), (4001:2000500), (9000:4500000), (2000:1000000), (200:100000)] | List 2 []
+[ 4171300 us] SCHEDULER: Wake up process P1
+[ 4171350 us] ... worked for 50 us in disk interrupt handler
+[ 4171350 us] DRIVER: Device strategy FIFO chose buffer (6000:3000000) (oldest request in queue)
+[ 4171350 us] DRIVER: Move from track 5000 to track 6000 (direct move), seek 500000 us, rotation delay 30000 us, sector access 120 us
+[ 4171350 us] DRIVER: Next interrupt from disk will be at 4701470 us
+[ 4171350 us] SCHEDULER: Switch context to process P1
+[ 4171350 us] SCHEDULER: Process P1 continues system call, request buffer cache
+[ 4171350 us] CACHE: Buffer (5000:2500000) found in cache
+[ 4171350 us] SCHEDULER: Process P1 modified buffer (5000:2500000)
+[ 4171350 us] CACHE: List 1 [(5000:2500000), (4001:2000500), (9000:4500000), (2000:1000000), (200:100000)] | List 2 []
+[ 4171350 us] SCHEDULER: Process P1 invoked read() for sector 100000
+[ 4172350 us] ... worked for 1000 us in system call, request buffer cache
+[ 4172350 us] CACHE: Buffer (200:100000) found in cache
+[ 4172350 us] CACHE: List 1 [(5000:2500000), (4001:2000500), (9000:4500000), (2000:1000000)] | List 2 [(200:100000)]
+[ 4172350 us] SCHEDULER: User mode for process P1
+[ 4187350 us] ... worked for 15000 us in user mode (completed)
+[ 4187350 us] SCHEDULER: Process P1 invoked read() for sector 4000000
+[ 4188350 us] ... worked for 1000 us in system call, request buffer cache
+[ 4188350 us] CACHE: Buffer for sector 4000000 not found in cache
+[ 4188350 us] CACHE: Get free buffer
+[ 4188350 us] DRIVER: Buffer (8000:4000000) scheduled for I/O (READ), queue: [-:R(100:50000), -:R(9600:4800000), -:R(8000:4000000)]
+[ 4188350 us] SCHEDULER: Block process P1
+[ 4188350 us] SCHEDULER: Scheduler has nothing to do for 513120 us
+[ 4701470 us] DRIVER: Interrupt from disk, processor was idle
+[ 4701470 us] DRIVER: Completed I/O (READ) for buffer (6000:3000000)
+[ 4701470 us] CACHE: Buffer (6000:3000000) added to cache
+[ 4701470 us] CACHE: List 1 [(6000:3000000), (5000:2500000), (4001:2000500), (9000:4500000), (2000:1000000)] | List 2 [(200:100000)]
+[ 4701470 us] SCHEDULER: Wake up process P2
+[ 4701520 us] ... worked for 50 us in disk interrupt handler
+[ 4701520 us] DRIVER: Device strategy FIFO chose buffer (100:50000) (oldest request in queue)
+[ 4701520 us] DRIVER: Move from track 6000 to track 100 (move through the first track), seek 60000 us, rotation delay 30000 us, sector access 120 us
+[ 4701520 us] DRIVER: Next interrupt from disk will be at 4791640 us
+[ 4701520 us] SCHEDULER: Switch context to process P2
+[ 4701520 us] SCHEDULER: Process P2 continues system call, request buffer cache
+[ 4701520 us] CACHE: Buffer (6000:3000000) found in cache
+[ 4701520 us] CACHE: List 1 [(6000:3000000), (5000:2500000), (4001:2000500), (9000:4500000), (2000:1000000)] | List 2 [(200:100000)]
+[ 4701520 us] SCHEDULER: User mode for process P2
+[ 4716520 us] ... worked for 15000 us in user mode (completed)
+[ 4716520 us] SCHEDULER: User mode for process P2
+[ 4721520 us] ... worked for 5000 us in user mode
+[ 4721520 us] SCHEDULER: Quantum of process P2 is over, move it to the end of RunQ
+[ 4721520 us] SCHEDULER: Switch context to process P2
+[ 4731520 us] ... worked for 10000 us in user mode (completed)
+[ 4731520 us] SCHEDULER: Process P2 invoked write() for sector 1000000
+[ 4732520 us] ... worked for 1000 us in system call, request buffer cache
+[ 4732520 us] CACHE: Buffer (2000:1000000) found in cache
+[ 4732520 us] SCHEDULER: Process P2 modified buffer (2000:1000000)
+[ 4732520 us] CACHE: List 1 [(6000:3000000), (5000:2500000), (4001:2000500), (9000:4500000)] | List 2 [(2000:1000000), (200:100000)]
+[ 4732520 us] SCHEDULER: Process P2 invoked read() for sector 4500000
+[ 4733520 us] ... worked for 1000 us in system call, request buffer cache
+[ 4733520 us] CACHE: Buffer (9000:4500000) found in cache
+[ 4733520 us] CACHE: List 1 [(6000:3000000), (5000:2500000), (4001:2000500)] | List 2 [(9000:4500000), (2000:1000000), (200:100000)]
+[ 4733520 us] SCHEDULER: User mode for process P2
+[ 4741520 us] ... worked for 8000 us in user mode
+[ 4741520 us] SCHEDULER: Quantum of process P2 is over, move it to the end of RunQ
+[ 4741520 us] SCHEDULER: Switch context to process P2
+[ 4748520 us] ... worked for 7000 us in user mode (completed)
+[ 4748520 us] SCHEDULER: Process P2 invoked read() for sector 1000000
+[ 4749520 us] ... worked for 1000 us in system call, request buffer cache
+[ 4749520 us] CACHE: Buffer (2000:1000000) found in cache
+[ 4749520 us] CACHE: List 1 [(6000:3000000), (5000:2500000), (4001:2000500)] | List 2 [(2000:1000000), (9000:4500000), (200:100000)]
+[ 4749520 us] SCHEDULER: User mode for process P2
+[ 4761520 us] ... worked for 12000 us in user mode
+[ 4761520 us] SCHEDULER: Quantum of process P2 is over, move it to the end of RunQ
+[ 4761520 us] SCHEDULER: Switch context to process P2
+[ 4764520 us] ... worked for 3000 us in user mode (completed)
+[ 4764520 us] SCHEDULER: User mode for process P2
+[ 4779520 us] ... worked for 15000 us in user mode (completed)
+[ 4779520 us] SCHEDULER: Process P2 invoked write() for sector 2000000
+[ 4780520 us] ... worked for 1000 us in system call, request buffer cache
+[ 4780520 us] CACHE: Buffer for sector 2000000 not found in cache
+[ 4780520 us] CACHE: Get free buffer
+[ 4780520 us] DRIVER: Buffer (4000:2000000) scheduled for I/O (READ), queue: [-:R(9600:4800000), -:R(8000:4000000), -:R(4000:2000000)]
+[ 4780520 us] SCHEDULER: Block process P2
+[ 4780520 us] SCHEDULER: Scheduler has nothing to do for 11120 us
+[ 4791640 us] DRIVER: Interrupt from disk, processor was idle
+[ 4791640 us] DRIVER: Completed I/O (READ) for buffer (100:50000)
+[ 4791640 us] CACHE: Buffer (100:50000) added to cache
+[ 4791640 us] CACHE: List 1 [(100:50000), (6000:3000000), (5000:2500000), (4001:2000500)] | List 2 [(2000:1000000), (9000:4500000), (200:100000)]
+[ 4791640 us] SCHEDULER: Wake up process P3
+[ 4791690 us] ... worked for 50 us in disk interrupt handler
+[ 4791690 us] DRIVER: Device strategy FIFO chose buffer (9600:4800000) (oldest request in queue)
+[ 4791690 us] DRIVER: Move from track 100 to track 9600 (move through the last track), seek 209500 us, rotation delay 30000 us, sector access 120 us
+[ 4791690 us] DRIVER: Next interrupt from disk will be at 5031310 us
+[ 4791690 us] SCHEDULER: Switch context to process P3
+[ 4791690 us] SCHEDULER: Process P3 continues system call, request buffer cache
+[ 4791690 us] CACHE: Buffer (100:50000) found in cache
+[ 4791690 us] CACHE: List 1 [(100:50000), (6000:3000000), (5000:2500000), (4001:2000500)] | List 2 [(2000:1000000), (9000:4500000), (200:100000)]
+[ 4791690 us] SCHEDULER: User mode for process P3
+[ 4806690 us] ... worked for 15000 us in user mode (completed)
+[ 4806690 us] SCHEDULER: Process P3 invoked read() for sector 1000500
+[ 4807690 us] ... worked for 1000 us in system call, request buffer cache
+[ 4807690 us] CACHE: Buffer for sector 1000500 not found in cache
+[ 4807690 us] CACHE: Get free buffer
+[ 4807690 us] CACHE: Buffer (4001:2000500) removed from cache
+[ 4807690 us] CACHE: List 1 [(100:50000), (6000:3000000), (5000:2500000)] | List 2 [(2000:1000000), (9000:4500000), (200:100000)]
+[ 4807690 us] DRIVER: Buffer (2001:1000500) scheduled for I/O (READ), queue: [-:R(8000:4000000), -:R(4000:2000000), -:R(2001:1000500)]
+[ 4807690 us] SCHEDULER: Block process P3
+[ 4807690 us] SCHEDULER: Scheduler has nothing to do for 223620 us
+[ 5031310 us] DRIVER: Interrupt from disk, processor was idle
+[ 5031310 us] DRIVER: Completed I/O (READ) for buffer (9600:4800000)
+[ 5031310 us] CACHE: Buffer (9600:4800000) added to cache
+[ 5031310 us] CACHE: List 1 [(9600:4800000), (100:50000), (6000:3000000), (5000:2500000)] | List 2 [(2000:1000000), (9000:4500000), (200:100000)]
+[ 5031310 us] SCHEDULER: Wake up process P4
+[ 5031360 us] ... worked for 50 us in disk interrupt handler
+[ 5031360 us] DRIVER: Device strategy FIFO chose buffer (8000:4000000) (oldest request in queue)
+[ 5031360 us] DRIVER: Move from track 9600 to track 8000 (direct move), seek 800000 us, rotation delay 30000 us, sector access 120 us
+[ 5031360 us] DRIVER: Next interrupt from disk will be at 5861480 us
+[ 5031360 us] SCHEDULER: Switch context to process P4
+[ 5031360 us] SCHEDULER: Process P4 continues system call, request buffer cache
+[ 5031360 us] CACHE: Buffer (9600:4800000) found in cache
+[ 5031360 us] CACHE: List 1 [(9600:4800000), (100:50000), (6000:3000000), (5000:2500000)] | List 2 [(2000:1000000), (9000:4500000), (200:100000)]
+[ 5031360 us] SCHEDULER: User mode for process P4
+[ 5046360 us] ... worked for 15000 us in user mode (completed)
+[ 5046360 us] SCHEDULER: Process P4 invoked read() for sector 200000
+[ 5047360 us] ... worked for 1000 us in system call, request buffer cache
+[ 5047360 us] CACHE: Buffer for sector 200000 not found in cache
+[ 5047360 us] CACHE: Get free buffer
+[ 5047360 us] CACHE: Buffer (5000:2500000) removed from cache
+[ 5047360 us] CACHE: List 1 [(9600:4800000), (100:50000), (6000:3000000)] | List 2 [(2000:1000000), (9000:4500000), (200:100000)]
+[ 5047360 us] SCHEDULER: This buffer was modified, will write it
+[ 5047360 us] DRIVER: Buffer (5000:2500000) scheduled for I/O (WRITE), queue: [-:R(4000:2000000), -:R(2001:1000500), -:W(5000:2500000)]
+[ 5047360 us] SCHEDULER: Block process P4
+[ 5047360 us] SCHEDULER: Scheduler has nothing to do for 814120 us
+[ 5861480 us] DRIVER: Interrupt from disk, processor was idle
+[ 5861480 us] DRIVER: Completed I/O (READ) for buffer (8000:4000000)
+[ 5861480 us] CACHE: Buffer (8000:4000000) added to cache
+[ 5861480 us] CACHE: List 1 [(8000:4000000), (9600:4800000), (100:50000), (6000:3000000)] | List 2 [(2000:1000000), (9000:4500000), (200:100000)]
+[ 5861480 us] SCHEDULER: Wake up process P1
+[ 5861530 us] ... worked for 50 us in disk interrupt handler
+[ 5861530 us] DRIVER: Device strategy FIFO chose buffer (4000:2000000) (oldest request in queue)
+[ 5861530 us] DRIVER: Move from track 8000 to track 4000 (direct move), seek 2000000 us, rotation delay 30000 us, sector access 120 us
+[ 5861530 us] DRIVER: Next interrupt from disk will be at 7891650 us
+[ 5861530 us] SCHEDULER: Switch context to process P1
+[ 5861530 us] SCHEDULER: Process P1 continues system call, request buffer cache
+[ 5861530 us] CACHE: Buffer (8000:4000000) found in cache
+[ 5861530 us] CACHE: List 1 [(8000:4000000), (9600:4800000), (100:50000), (6000:3000000)] | List 2 [(2000:1000000), (9000:4500000), (200:100000)]
+[ 5861530 us] SCHEDULER: User mode for process P1
+[ 5876530 us] ... worked for 15000 us in user mode (completed)
+[ 5876530 us] SCHEDULER: User mode for process P1
+[ 5881530 us] ... worked for 5000 us in user mode
+[ 5881530 us] SCHEDULER: Quantum of process P1 is over, move it to the end of RunQ
+[ 5881530 us] SCHEDULER: Switch context to process P1
+[ 5891530 us] ... worked for 10000 us in user mode (completed)
+[ 5891530 us] SCHEDULER: Process P1 invoked write() for sector 100250
+[ 5892530 us] ... worked for 1000 us in system call, request buffer cache
+[ 5892530 us] CACHE: Buffer for sector 100250 not found in cache
+[ 5892530 us] CACHE: Get free buffer
+[ 5892530 us] CACHE: Buffer (6000:3000000) removed from cache
+[ 5892530 us] CACHE: List 1 [(8000:4000000), (9600:4800000), (100:50000)] | List 2 [(2000:1000000), (9000:4500000), (200:100000)]
+[ 5892530 us] DRIVER: Buffer (200:100250) scheduled for I/O (READ), queue: [-:R(2001:1000500), -:W(5000:2500000), -:R(200:100250)]
+[ 5892530 us] SCHEDULER: Block process P1
+[ 5892530 us] SCHEDULER: Scheduler has nothing to do for 1999120 us
+[ 7891650 us] DRIVER: Interrupt from disk, processor was idle
+[ 7891650 us] DRIVER: Completed I/O (READ) for buffer (4000:2000000)
+[ 7891650 us] CACHE: Buffer (4000:2000000) added to cache
+[ 7891650 us] CACHE: List 1 [(4000:2000000), (8000:4000000), (9600:4800000), (100:50000)] | List 2 [(2000:1000000), (9000:4500000), (200:100000)]
+[ 7891650 us] SCHEDULER: Wake up process P2
+[ 7891700 us] ... worked for 50 us in disk interrupt handler
+[ 7891700 us] DRIVER: Device strategy FIFO chose buffer (2001:1000500) (oldest request in queue)
+[ 7891700 us] DRIVER: Move from track 4000 to track 2001 (direct move), seek 999500 us, rotation delay 30000 us, sector access 120 us
+[ 7891700 us] DRIVER: Next interrupt from disk will be at 8921320 us
+[ 7891700 us] SCHEDULER: Switch context to process P2
+[ 7891700 us] SCHEDULER: Process P2 continues system call, request buffer cache
+[ 7891700 us] CACHE: Buffer (4000:2000000) found in cache
+[ 7891700 us] SCHEDULER: Process P2 modified buffer (4000:2000000)
+[ 7891700 us] CACHE: List 1 [(4000:2000000), (8000:4000000), (9600:4800000), (100:50000)] | List 2 [(2000:1000000), (9000:4500000), (200:100000)]
+[ 7891700 us] SCHEDULER: Process P2 invoked read() for sector 3500000
+[ 7892700 us] ... worked for 1000 us in system call, request buffer cache
+[ 7892700 us] CACHE: Buffer for sector 3500000 not found in cache
+[ 7892700 us] CACHE: Get free buffer
+[ 7892700 us] CACHE: Buffer (100:50000) removed from cache
+[ 7892700 us] CACHE: List 1 [(4000:2000000), (8000:4000000), (9600:4800000)] | List 2 [(2000:1000000), (9000:4500000), (200:100000)]
+[ 7892700 us] DRIVER: Buffer (7000:3500000) scheduled for I/O (READ), queue: [-:W(5000:2500000), -:R(200:100250), -:R(7000:3500000)]
+[ 7892700 us] SCHEDULER: Block process P2
+[ 7892700 us] SCHEDULER: Scheduler has nothing to do for 1028620 us
+[ 8921320 us] DRIVER: Interrupt from disk, processor was idle
+[ 8921320 us] DRIVER: Completed I/O (READ) for buffer (2001:1000500)
+[ 8921320 us] CACHE: Buffer (2001:1000500) added to cache
+[ 8921320 us] CACHE: List 1 [(2001:1000500), (4000:2000000), (8000:4000000), (9600:4800000)] | List 2 [(2000:1000000), (9000:4500000), (200:100000)]
+[ 8921320 us] SCHEDULER: Wake up process P3
+[ 8921370 us] ... worked for 50 us in disk interrupt handler
+[ 8921370 us] DRIVER: Device strategy FIFO chose buffer (5000:2500000) (oldest request in queue)
+[ 8921370 us] DRIVER: Move from track 2001 to track 5000 (direct move), seek 1499500 us, rotation delay 30000 us, sector access 120 us
+[ 8921370 us] DRIVER: Next interrupt from disk will be at 10450990 us
+[ 8921370 us] SCHEDULER: Switch context to process P3
+[ 8921370 us] SCHEDULER: Process P3 continues system call, request buffer cache
+[ 8921370 us] CACHE: Buffer (2001:1000500) found in cache
+[ 8921370 us] CACHE: List 1 [(2001:1000500), (4000:2000000), (8000:4000000), (9600:4800000)] | List 2 [(2000:1000000), (9000:4500000), (200:100000)]
+[ 8921370 us] SCHEDULER: User mode for process P3
+[ 8936370 us] ... worked for 15000 us in user mode (completed)
+[ 8936370 us] SCHEDULER: Process P3 invoked read() for sector 4500000
+[ 8937370 us] ... worked for 1000 us in system call, request buffer cache
+[ 8937370 us] CACHE: Buffer (9000:4500000) found in cache
+[ 8937370 us] CACHE: List 1 [(2001:1000500), (4000:2000000), (8000:4000000), (9600:4800000)] | List 2 [(9000:4500000), (2000:1000000), (200:100000)]
+[ 8937370 us] SCHEDULER: User mode for process P3
+[ 8941370 us] ... worked for 4000 us in user mode
+[ 8941370 us] SCHEDULER: Quantum of process P3 is over, move it to the end of RunQ
+[ 8941370 us] SCHEDULER: Switch context to process P3
+[ 8952370 us] ... worked for 11000 us in user mode (completed)
+[ 8952370 us] SCHEDULER: Process P3 invoked read() for sector 2000000
+[ 8953370 us] ... worked for 1000 us in system call, request buffer cache
+[ 8953370 us] CACHE: Buffer (4000:2000000) found in cache
+[ 8953370 us] CACHE: List 1 [(2001:1000500), (8000:4000000), (9600:4800000)] | List 2 [(4000:2000000), (9000:4500000), (2000:1000000), (200:100000)]
+[ 8953370 us] SCHEDULER: User mode for process P3
+[ 8961370 us] ... worked for 8000 us in user mode
+[ 8961370 us] SCHEDULER: Quantum of process P3 is over, move it to the end of RunQ
+[ 8961370 us] SCHEDULER: Switch context to process P3
+[ 8968370 us] ... worked for 7000 us in user mode (completed)
+[ 8968370 us] SCHEDULER: Process P3 invoked read() for sector 50000
+[ 8969370 us] ... worked for 1000 us in system call, request buffer cache
+[ 8969370 us] CACHE: Buffer for sector 50000 not found in cache
+[ 8969370 us] CACHE: Get free buffer
+[ 8969370 us] CACHE: Buffer (9600:4800000) removed from cache
+[ 8969370 us] CACHE: List 1 [(2001:1000500), (8000:4000000)] | List 2 [(4000:2000000), (9000:4500000), (2000:1000000), (200:100000)]
+[ 8969370 us] DRIVER: Buffer (100:50000) scheduled for I/O (READ), queue: [-:R(200:100250), -:R(7000:3500000), -:R(100:50000)]
+[ 8969370 us] SCHEDULER: Block process P3
+[ 8969370 us] SCHEDULER: Scheduler has nothing to do for 1481620 us
+[10450990 us] DRIVER: Interrupt from disk, processor was idle
+[10450990 us] DRIVER: Completed I/O (WRITE) for buffer (5000:2500000)
+[10450990 us] DRIVER: Buffer (400:200000) scheduled for I/O (READ), queue: [-:R(200:100250), -:R(7000:3500000), -:R(100:50000), -:R(400:200000)]
+[10451040 us] ... worked for 50 us in disk interrupt handler
+[10451040 us] DRIVER: Device strategy FIFO chose buffer (200:100250) (oldest request in queue)
+[10451040 us] DRIVER: Move from track 5000 to track 200 (move through the first track), seek 110000 us, rotation delay 30000 us, sector access 120 us
+[10451040 us] DRIVER: Next interrupt from disk will be at 10591160 us
+[10451040 us] SCHEDULER: Scheduler has nothing to do for 140120 us
+[10591160 us] DRIVER: Interrupt from disk, processor was idle
+[10591160 us] DRIVER: Completed I/O (READ) for buffer (200:100250)
+[10591160 us] CACHE: Buffer (200:100250) added to cache
+[10591160 us] CACHE: List 1 [(200:100250), (2001:1000500), (8000:4000000)] | List 2 [(4000:2000000), (9000:4500000), (2000:1000000), (200:100000)]
+[10591160 us] SCHEDULER: Wake up process P1
+[10591210 us] ... worked for 50 us in disk interrupt handler
+[10591210 us] DRIVER: Device strategy FIFO chose buffer (7000:3500000) (oldest request in queue)
+[10591210 us] DRIVER: Move from track 200 to track 7000 (move through the last track), seek 1509500 us, rotation delay 30000 us, sector access 120 us
+[10591210 us] DRIVER: Next interrupt from disk will be at 12130830 us
+[10591210 us] SCHEDULER: Switch context to process P1
+[10591210 us] SCHEDULER: Process P1 continues system call, request buffer cache
+[10591210 us] CACHE: Buffer (200:100250) found in cache
+[10591210 us] SCHEDULER: Process P1 modified buffer (200:100250)
+[10591210 us] CACHE: List 1 [(200:100250), (2001:1000500), (8000:4000000)] | List 2 [(4000:2000000), (9000:4500000), (2000:1000000), (200:100000)]
+[10591210 us] SCHEDULER: Process P1 invoked read() for sector 2500000
+[10592210 us] ... worked for 1000 us in system call, request buffer cache
+[10592210 us] CACHE: Buffer for sector 2500000 not found in cache
+[10592210 us] CACHE: Get free buffer
+[10592210 us] CACHE: Buffer (8000:4000000) removed from cache
+[10592210 us] CACHE: List 1 [(200:100250), (2001:1000500)] | List 2 [(4000:2000000), (9000:4500000), (2000:1000000), (200:100000)]
+[10592210 us] DRIVER: Buffer (5000:2500000) scheduled for I/O (READ), queue: [-:R(100:50000), -:R(400:200000), -:R(5000:2500000)]
+[10592210 us] SCHEDULER: Block process P1
+[10592210 us] SCHEDULER: Scheduler has nothing to do for 1538620 us
+[12130830 us] DRIVER: Interrupt from disk, processor was idle
+[12130830 us] DRIVER: Completed I/O (READ) for buffer (7000:3500000)
+[12130830 us] CACHE: Buffer (7000:3500000) added to cache
+[12130830 us] CACHE: List 1 [(7000:3500000), (200:100250), (2001:1000500)] | List 2 [(4000:2000000), (9000:4500000), (2000:1000000), (200:100000)]
+[12130830 us] SCHEDULER: Wake up process P2
+[12130880 us] ... worked for 50 us in disk interrupt handler
+[12130880 us] DRIVER: Device strategy FIFO chose buffer (100:50000) (oldest request in queue)
+[12130880 us] DRIVER: Move from track 7000 to track 100 (move through the first track), seek 60000 us, rotation delay 30000 us, sector access 120 us
+[12130880 us] DRIVER: Next interrupt from disk will be at 12221000 us
+[12130880 us] SCHEDULER: Switch context to process P2
+[12130880 us] SCHEDULER: Process P2 continues system call, request buffer cache
+[12130880 us] CACHE: Buffer (7000:3500000) found in cache
+[12130880 us] CACHE: List 1 [(7000:3500000), (200:100250), (2001:1000500)] | List 2 [(4000:2000000), (9000:4500000), (2000:1000000), (200:100000)]
+[12130880 us] SCHEDULER: User mode for process P2
+[12145880 us] ... worked for 15000 us in user mode (completed)
+[12145880 us] SCHEDULER: Process P2 invoked read() for sector 50000
+[12146880 us] ... worked for 1000 us in system call, request buffer cache
+[12146880 us] CACHE: Buffer for sector 50000 not found in cache
+[12146880 us] SCHEDULER: But this buffer is scheduled for I/O (READ)
+[12146880 us] SCHEDULER: Block process P2
+[12146880 us] SCHEDULER: Scheduler has nothing to do for 74120 us
+[12221000 us] DRIVER: Interrupt from disk, processor was idle
+[12221000 us] DRIVER: Completed I/O (READ) for buffer (100:50000)
+[12221000 us] CACHE: Buffer (100:50000) added to cache
+[12221000 us] CACHE: List 1 [(100:50000), (7000:3500000), (200:100250), (2001:1000500)] | List 2 [(4000:2000000), (9000:4500000), (2000:1000000), (200:100000)]
+[12221000 us] SCHEDULER: Wake up process P3
+[12221000 us] SCHEDULER: Wake up process P2
+[12221050 us] ... worked for 50 us in disk interrupt handler
+[12221050 us] DRIVER: Device strategy FIFO chose buffer (400:200000) (oldest request in queue)
+[12221050 us] DRIVER: Move from track 100 to track 400 (direct move), seek 150000 us, rotation delay 30000 us, sector access 120 us
+[12221050 us] DRIVER: Next interrupt from disk will be at 12401170 us
+[12221050 us] SCHEDULER: Switch context to process P3
+[12221050 us] SCHEDULER: Process P3 continues system call, request buffer cache
+[12221050 us] CACHE: Buffer (100:50000) found in cache
+[12221050 us] CACHE: List 1 [(100:50000), (7000:3500000), (200:100250), (2001:1000500)] | List 2 [(4000:2000000), (9000:4500000), (2000:1000000), (200:100000)]
+[12221050 us] SCHEDULER: User mode for process P3
+[12236050 us] ... worked for 15000 us in user mode (completed)
+[12236050 us] SCHEDULER: User mode for process P3
+[12241050 us] ... worked for 5000 us in user mode
+[12241050 us] SCHEDULER: Quantum of process P3 is over, move it to the end of RunQ
+[12241050 us] SCHEDULER: Switch context to process P2
+[12241050 us] SCHEDULER: Process P2 continues system call, request buffer cache
+[12241050 us] CACHE: Buffer (100:50000) found in cache
+[12241050 us] CACHE: List 1 [(200:100000), (7000:3500000), (200:100250), (2001:1000500)] | List 2 [(100:50000), (4000:2000000), (9000:4500000), (2000:1000000)]
+[12241050 us] SCHEDULER: User mode for process P2
+[12256050 us] ... worked for 15000 us in user mode (completed)
+[12256050 us] SCHEDULER: Process P2 exited
+[12256050 us] SCHEDULER: Switch context to process P3
+[12266050 us] ... worked for 10000 us in user mode (completed)
+[12266050 us] SCHEDULER: Process P3 invoked write() for sector 1500000
+[12267050 us] ... worked for 1000 us in system call, request buffer cache
+[12267050 us] CACHE: Buffer for sector 1500000 not found in cache
+[12267050 us] CACHE: Get free buffer
+[12267050 us] CACHE: Buffer (2001:1000500) removed from cache
+[12267050 us] CACHE: List 1 [(200:100000), (7000:3500000), (200:100250)] | List 2 [(100:50000), (4000:2000000), (9000:4500000), (2000:1000000)]
+[12267050 us] DRIVER: Buffer (3000:1500000) scheduled for I/O (READ), queue: [-:R(5000:2500000), -:R(3000:1500000)]
+[12267050 us] SCHEDULER: Block process P3
+[12267050 us] SCHEDULER: Scheduler has nothing to do for 134120 us
+[12401170 us] DRIVER: Interrupt from disk, processor was idle
+[12401170 us] DRIVER: Completed I/O (READ) for buffer (400:200000)
+[12401170 us] CACHE: Buffer (400:200000) added to cache
+[12401170 us] CACHE: List 1 [(400:200000), (200:100000), (7000:3500000), (200:100250)] | List 2 [(100:50000), (4000:2000000), (9000:4500000), (2000:1000000)]
+[12401170 us] SCHEDULER: Wake up process P4
+[12401220 us] ... worked for 50 us in disk interrupt handler
+[12401220 us] DRIVER: Device strategy FIFO chose buffer (5000:2500000) (oldest request in queue)
+[12401220 us] DRIVER: Move from track 400 to track 5000 (direct move), seek 2300000 us, rotation delay 30000 us, sector access 120 us
+[12401220 us] DRIVER: Next interrupt from disk will be at 14731340 us
+[12401220 us] SCHEDULER: Switch context to process P4
+[12401220 us] SCHEDULER: Process P4 continues system call, request buffer cache
+[12401220 us] CACHE: Buffer (400:200000) found in cache
+[12401220 us] CACHE: List 1 [(400:200000), (200:100000), (7000:3500000), (200:100250)] | List 2 [(100:50000), (4000:2000000), (9000:4500000), (2000:1000000)]
+[12401220 us] SCHEDULER: User mode for process P4
+[12416220 us] ... worked for 15000 us in user mode (completed)
+[12416220 us] SCHEDULER: User mode for process P4
+[12421220 us] ... worked for 5000 us in user mode
+[12421220 us] SCHEDULER: Quantum of process P4 is over, move it to the end of RunQ
+[12421220 us] SCHEDULER: Switch context to process P4
+[12431220 us] ... worked for 10000 us in user mode (completed)
+[12431220 us] SCHEDULER: Process P4 invoked write() for sector 4800000
+[12432220 us] ... worked for 1000 us in system call, request buffer cache
+[12432220 us] CACHE: Buffer for sector 4800000 not found in cache
+[12432220 us] CACHE: Get free buffer
+[12432220 us] CACHE: Buffer (200:100250) removed from cache
+[12432220 us] CACHE: List 1 [(400:200000), (200:100000), (7000:3500000)] | List 2 [(100:50000), (4000:2000000), (9000:4500000), (2000:1000000)]
+[12432220 us] SCHEDULER: This buffer was modified, will write it
+[12432220 us] DRIVER: Buffer (200:100250) scheduled for I/O (WRITE), queue: [-:R(3000:1500000), -:W(200:100250)]
+[12432220 us] SCHEDULER: Block process P4
+[12432220 us] SCHEDULER: Scheduler has nothing to do for 2299120 us
+[14731340 us] DRIVER: Interrupt from disk, processor was idle
+[14731340 us] DRIVER: Completed I/O (READ) for buffer (5000:2500000)
+[14731340 us] CACHE: Buffer (5000:2500000) added to cache
+[14731340 us] CACHE: List 1 [(5000:2500000), (400:200000), (200:100000), (7000:3500000)] | List 2 [(100:50000), (4000:2000000), (9000:4500000), (2000:1000000)]
+[14731340 us] SCHEDULER: Wake up process P1
+[14731390 us] ... worked for 50 us in disk interrupt handler
+[14731390 us] DRIVER: Device strategy FIFO chose buffer (3000:1500000) (oldest request in queue)
+[14731390 us] DRIVER: Move from track 5000 to track 3000 (direct move), seek 1000000 us, rotation delay 30000 us, sector access 120 us
+[14731390 us] DRIVER: Next interrupt from disk will be at 15761510 us
+[14731390 us] SCHEDULER: Switch context to process P1
+[14731390 us] SCHEDULER: Process P1 continues system call, request buffer cache
+[14731390 us] CACHE: Buffer (5000:2500000) found in cache
+[14731390 us] CACHE: List 1 [(5000:2500000), (400:200000), (200:100000), (7000:3500000)] | List 2 [(100:50000), (4000:2000000), (9000:4500000), (2000:1000000)]
+[14731390 us] SCHEDULER: User mode for process P1
+[14746390 us] ... worked for 15000 us in user mode (completed)
+[14746390 us] SCHEDULER: Process P1 invoked read() for sector 3000000
+[14747390 us] ... worked for 1000 us in system call, request buffer cache
+[14747390 us] CACHE: Buffer for sector 3000000 not found in cache
+[14747390 us] CACHE: Get free buffer
+[14747390 us] CACHE: Buffer (7000:3500000) removed from cache
+[14747390 us] CACHE: List 1 [(5000:2500000), (400:200000), (200:100000)] | List 2 [(100:50000), (4000:2000000), (9000:4500000), (2000:1000000)]
+[14747390 us] DRIVER: Buffer (6000:3000000) scheduled for I/O (READ), queue: [-:W(200:100250), -:R(6000:3000000)]
+[14747390 us] SCHEDULER: Block process P1
+[14747390 us] SCHEDULER: Scheduler has nothing to do for 1014120 us
+[15761510 us] DRIVER: Interrupt from disk, processor was idle
+[15761510 us] DRIVER: Completed I/O (READ) for buffer (3000:1500000)
+[15761510 us] CACHE: Buffer (3000:1500000) added to cache
+[15761510 us] CACHE: List 1 [(3000:1500000), (5000:2500000), (400:200000), (200:100000)] | List 2 [(100:50000), (4000:2000000), (9000:4500000), (2000:1000000)]
+[15761510 us] SCHEDULER: Wake up process P3
+[15761560 us] ... worked for 50 us in disk interrupt handler
+[15761560 us] DRIVER: Device strategy FIFO chose buffer (200:100250) (oldest request in queue)
+[15761560 us] DRIVER: Move from track 3000 to track 200 (move through the first track), seek 110000 us, rotation delay 30000 us, sector access 120 us
+[15761560 us] DRIVER: Next interrupt from disk will be at 15901680 us
+[15761560 us] SCHEDULER: Switch context to process P3
+[15761560 us] SCHEDULER: Process P3 continues system call, request buffer cache
+[15761560 us] CACHE: Buffer (3000:1500000) found in cache
+[15761560 us] SCHEDULER: Process P3 modified buffer (3000:1500000)
+[15761560 us] CACHE: List 1 [(3000:1500000), (5000:2500000), (400:200000), (200:100000)] | List 2 [(100:50000), (4000:2000000), (9000:4500000), (2000:1000000)]
+[15761560 us] SCHEDULER: Process P3 invoked read() for sector 100000
+[15762560 us] ... worked for 1000 us in system call, request buffer cache
+[15762560 us] CACHE: Buffer (200:100000) found in cache
+[15762560 us] CACHE: List 1 [(2000:1000000), (3000:1500000), (5000:2500000), (400:200000)] | List 2 [(200:100000), (100:50000), (4000:2000000), (9000:4500000)]
+[15762560 us] SCHEDULER: User mode for process P3
+[15777560 us] ... worked for 15000 us in user mode (completed)
+[15777560 us] SCHEDULER: Process P3 exited
+[15777560 us] SCHEDULER: Scheduler has nothing to do for 124120 us
+[15901680 us] DRIVER: Interrupt from disk, processor was idle
+[15901680 us] DRIVER: Completed I/O (WRITE) for buffer (200:100250)
+[15901680 us] DRIVER: Buffer (9600:4800000) scheduled for I/O (READ), queue: [-:R(6000:3000000), -:R(9600:4800000)]
+[15901730 us] ... worked for 50 us in disk interrupt handler
+[15901730 us] DRIVER: Device strategy FIFO chose buffer (6000:3000000) (oldest request in queue)
+[15901730 us] DRIVER: Move from track 200 to track 6000 (move through the last track), seek 2009500 us, rotation delay 30000 us, sector access 120 us
+[15901730 us] DRIVER: Next interrupt from disk will be at 17941350 us
+[15901730 us] SCHEDULER: Scheduler has nothing to do for 2039620 us
+[17941350 us] DRIVER: Interrupt from disk, processor was idle
+[17941350 us] DRIVER: Completed I/O (READ) for buffer (6000:3000000)
+[17941350 us] CACHE: Buffer (6000:3000000) added to cache
+[17941350 us] CACHE: List 1 [(6000:3000000), (2000:1000000), (3000:1500000), (5000:2500000), (400:200000)] | List 2 [(200:100000), (100:50000), (4000:2000000), (9000:4500000)]
+[17941350 us] SCHEDULER: Wake up process P1
+[17941400 us] ... worked for 50 us in disk interrupt handler
+[17941400 us] DRIVER: Device strategy FIFO chose buffer (9600:4800000) (oldest request in queue)
+[17941400 us] DRIVER: Move from track 6000 to track 9600 (move through the last track), seek 209500 us, rotation delay 30000 us, sector access 120 us
+[17941400 us] DRIVER: Next interrupt from disk will be at 18181020 us
+[17941400 us] SCHEDULER: Switch context to process P1
+[17941400 us] SCHEDULER: Process P1 continues system call, request buffer cache
+[17941400 us] CACHE: Buffer (6000:3000000) found in cache
+[17941400 us] CACHE: List 1 [(6000:3000000), (2000:1000000), (3000:1500000), (5000:2500000), (400:200000)] | List 2 [(200:100000), (100:50000), (4000:2000000), (9000:4500000)]
+[17941400 us] SCHEDULER: User mode for process P1
+[17956400 us] ... worked for 15000 us in user mode (completed)
+[17956400 us] SCHEDULER: Process P1 invoked read() for sector 4000000
+[17957400 us] ... worked for 1000 us in system call, request buffer cache
+[17957400 us] CACHE: Buffer for sector 4000000 not found in cache
+[17957400 us] CACHE: Get free buffer
+[17957400 us] CACHE: Buffer (400:200000) removed from cache
+[17957400 us] CACHE: List 1 [(6000:3000000), (2000:1000000), (3000:1500000), (5000:2500000)] | List 2 [(200:100000), (100:50000), (4000:2000000), (9000:4500000)]
+[17957400 us] DRIVER: Buffer (8000:4000000) scheduled for I/O (READ), queue: [-:R(8000:4000000)]
+[17957400 us] SCHEDULER: Block process P1
+[17957400 us] SCHEDULER: Scheduler has nothing to do for 223620 us
+[18181020 us] DRIVER: Interrupt from disk, processor was idle
+[18181020 us] DRIVER: Completed I/O (READ) for buffer (9600:4800000)
+[18181020 us] CACHE: Buffer (9600:4800000) added to cache
+[18181020 us] CACHE: List 1 [(9600:4800000), (6000:3000000), (2000:1000000), (3000:1500000), (5000:2500000)] | List 2 [(200:100000), (100:50000), (4000:2000000), (9000:4500000)]
+[18181020 us] SCHEDULER: Wake up process P4
+[18181070 us] ... worked for 50 us in disk interrupt handler
+[18181070 us] DRIVER: Device strategy FIFO chose buffer (8000:4000000) (oldest request in queue)
+[18181070 us] DRIVER: Move from track 9600 to track 8000 (direct move), seek 800000 us, rotation delay 30000 us, sector access 120 us
+[18181070 us] DRIVER: Next interrupt from disk will be at 19011190 us
+[18181070 us] SCHEDULER: Switch context to process P4
+[18181070 us] SCHEDULER: Process P4 continues system call, request buffer cache
+[18181070 us] CACHE: Buffer (9600:4800000) found in cache
+[18181070 us] SCHEDULER: Process P4 modified buffer (9600:4800000)
+[18181070 us] CACHE: List 1 [(9600:4800000), (6000:3000000), (2000:1000000), (3000:1500000), (5000:2500000)] | List 2 [(200:100000), (100:50000), (4000:2000000), (9000:4500000)]
+[18181070 us] SCHEDULER: Process P4 invoked read() for sector 2000500
+[18182070 us] ... worked for 1000 us in system call, request buffer cache
+[18182070 us] CACHE: Buffer for sector 2000500 not found in cache
+[18182070 us] CACHE: Get free buffer
+[18182070 us] CACHE: Buffer (5000:2500000) removed from cache
+[18182070 us] CACHE: List 1 [(9600:4800000), (6000:3000000), (2000:1000000), (3000:1500000)] | List 2 [(200:100000), (100:50000), (4000:2000000), (9000:4500000)]
+[18182070 us] DRIVER: Buffer (4001:2000500) scheduled for I/O (READ), queue: [-:R(4001:2000500)]
+[18182070 us] SCHEDULER: Block process P4
+[18182070 us] SCHEDULER: Scheduler has nothing to do for 829120 us
+[19011190 us] DRIVER: Interrupt from disk, processor was idle
+[19011190 us] DRIVER: Completed I/O (READ) for buffer (8000:4000000)
+[19011190 us] CACHE: Buffer (8000:4000000) added to cache
+[19011190 us] CACHE: List 1 [(8000:4000000), (9600:4800000), (6000:3000000), (2000:1000000), (3000:1500000)] | List 2 [(200:100000), (100:50000), (4000:2000000), (9000:4500000)]
+[19011190 us] SCHEDULER: Wake up process P1
+[19011240 us] ... worked for 50 us in disk interrupt handler
+[19011240 us] DRIVER: Device strategy FIFO chose buffer (4001:2000500) (oldest request in queue)
+[19011240 us] DRIVER: Move from track 8000 to track 4001 (direct move), seek 1999500 us, rotation delay 30000 us, sector access 120 us
+[19011240 us] DRIVER: Next interrupt from disk will be at 21040860 us
+[19011240 us] SCHEDULER: Switch context to process P1
+[19011240 us] SCHEDULER: Process P1 continues system call, request buffer cache
+[19011240 us] CACHE: Buffer (8000:4000000) found in cache
+[19011240 us] CACHE: List 1 [(8000:4000000), (9600:4800000), (6000:3000000), (2000:1000000), (3000:1500000)] | List 2 [(200:100000), (100:50000), (4000:2000000), (9000:4500000)]
+[19011240 us] SCHEDULER: User mode for process P1
+[19026240 us] ... worked for 15000 us in user mode (completed)
+[19026240 us] SCHEDULER: Process P1 exited
+[19026240 us] SCHEDULER: Scheduler has nothing to do for 2014620 us
+[21040860 us] DRIVER: Interrupt from disk, processor was idle
+[21040860 us] DRIVER: Completed I/O (READ) for buffer (4001:2000500)
+[21040860 us] CACHE: Buffer (4001:2000500) added to cache
+[21040860 us] CACHE: List 1 [(4001:2000500), (8000:4000000), (9600:4800000), (6000:3000000), (2000:1000000), (3000:1500000)] | List 2 [(200:100000), (100:50000), (4000:2000000), (9000:4500000)]
+[21040860 us] SCHEDULER: Wake up process P4
+[21040910 us] ... worked for 50 us in disk interrupt handler
+[21040910 us] SCHEDULER: Switch context to process P4
+[21040910 us] SCHEDULER: Process P4 continues system call, request buffer cache
+[21040910 us] CACHE: Buffer (4001:2000500) found in cache
+[21040910 us] CACHE: List 1 [(4001:2000500), (8000:4000000), (9600:4800000), (6000:3000000), (2000:1000000), (3000:1500000)] | List 2 [(200:100000), (100:50000), (4000:2000000), (9000:4500000)]
+[21040910 us] SCHEDULER: User mode for process P4
+[21055910 us] ... worked for 15000 us in user mode (completed)
+[21055910 us] SCHEDULER: Process P4 invoked read() for sector 3500000
+[21056910 us] ... worked for 1000 us in system call, request buffer cache
+[21056910 us] CACHE: Buffer for sector 3500000 not found in cache
+[21056910 us] CACHE: Get free buffer
+[21056910 us] CACHE: Buffer (3000:1500000) removed from cache
+[21056910 us] CACHE: List 1 [(4001:2000500), (8000:4000000), (9600:4800000), (6000:3000000), (2000:1000000)] | List 2 [(200:100000), (100:50000), (4000:2000000), (9000:4500000)]
+[21056910 us] SCHEDULER: This buffer was modified, will write it
+[21056910 us] DRIVER: Buffer (3000:1500000) scheduled for I/O (WRITE), queue: [-:W(3000:1500000)]
+[21056910 us] DRIVER: Device strategy FIFO chose buffer (3000:1500000) (oldest request in queue)
+[21056910 us] DRIVER: Move from track 4001 to track 3000 (direct move), seek 500500 us, rotation delay 30000 us, sector access 120 us
+[21056910 us] DRIVER: Next interrupt from disk will be at 21587530 us
+[21056910 us] SCHEDULER: Block process P4
+[21056910 us] SCHEDULER: Scheduler has nothing to do for 530620 us
+[21587530 us] DRIVER: Interrupt from disk, processor was idle
+[21587530 us] DRIVER: Completed I/O (WRITE) for buffer (3000:1500000)
+[21587530 us] DRIVER: Buffer (7000:3500000) scheduled for I/O (READ), queue: [-:R(7000:3500000)]
+[21587580 us] ... worked for 50 us in disk interrupt handler
+[21587580 us] DRIVER: Device strategy FIFO chose buffer (7000:3500000) (oldest request in queue)
+[21587580 us] DRIVER: Move from track 3000 to track 7000 (move through the last track), seek 1509500 us, rotation delay 30000 us, sector access 120 us
+[21587580 us] DRIVER: Next interrupt from disk will be at 23127200 us
+[21587580 us] SCHEDULER: Scheduler has nothing to do for 1539620 us
+[23127200 us] DRIVER: Interrupt from disk, processor was idle
+[23127200 us] DRIVER: Completed I/O (READ) for buffer (7000:3500000)
+[23127200 us] CACHE: Buffer (7000:3500000) added to cache
+[23127200 us] CACHE: List 1 [(7000:3500000), (4001:2000500), (8000:4000000), (9600:4800000), (6000:3000000), (2000:1000000)] | List 2 [(200:100000), (100:50000), (4000:2000000), (9000:4500000)]
+[23127200 us] SCHEDULER: Wake up process P4
+[23127250 us] ... worked for 50 us in disk interrupt handler
+[23127250 us] SCHEDULER: Switch context to process P4
+[23127250 us] SCHEDULER: Process P4 continues system call, request buffer cache
+[23127250 us] CACHE: Buffer (7000:3500000) found in cache
+[23127250 us] CACHE: List 1 [(7000:3500000), (4001:2000500), (8000:4000000), (9600:4800000), (6000:3000000), (2000:1000000)] | List 2 [(200:100000), (100:50000), (4000:2000000), (9000:4500000)]
+[23127250 us] SCHEDULER: User mode for process P4
+[23142250 us] ... worked for 15000 us in user mode (completed)
+[23142250 us] SCHEDULER: Process P4 invoked read() for sector 200000
+[23143250 us] ... worked for 1000 us in system call, request buffer cache
+[23143250 us] CACHE: Buffer for sector 200000 not found in cache
+[23143250 us] CACHE: Get free buffer
+[23143250 us] CACHE: Buffer (2000:1000000) removed from cache
+[23143250 us] CACHE: List 1 [(7000:3500000), (4001:2000500), (8000:4000000), (9600:4800000), (6000:3000000)] | List 2 [(200:100000), (100:50000), (4000:2000000), (9000:4500000)]
+[23143250 us] SCHEDULER: This buffer was modified, will write it
+[23143250 us] DRIVER: Buffer (2000:1000000) scheduled for I/O (WRITE), queue: [-:W(2000:1000000)]
+[23143250 us] DRIVER: Device strategy FIFO chose buffer (2000:1000000) (oldest request in queue)
+[23143250 us] DRIVER: Move from track 7000 to track 2000 (move through the first track), seek 1010000 us, rotation delay 30000 us, sector access 120 us
+[23143250 us] DRIVER: Next interrupt from disk will be at 24183370 us
+[23143250 us] SCHEDULER: Block process P4
+[23143250 us] SCHEDULER: Scheduler has nothing to do for 1040120 us
+[24183370 us] DRIVER: Interrupt from disk, processor was idle
+[24183370 us] DRIVER: Completed I/O (WRITE) for buffer (2000:1000000)
+[24183370 us] DRIVER: Buffer (400:200000) scheduled for I/O (READ), queue: [-:R(400:200000)]
+[24183420 us] ... worked for 50 us in disk interrupt handler
+[24183420 us] DRIVER: Device strategy FIFO chose buffer (400:200000) (oldest request in queue)
+[24183420 us] DRIVER: Move from track 2000 to track 400 (move through the first track), seek 210000 us, rotation delay 30000 us, sector access 120 us
+[24183420 us] DRIVER: Next interrupt from disk will be at 24423540 us
+[24183420 us] SCHEDULER: Scheduler has nothing to do for 240120 us
+[24423540 us] DRIVER: Interrupt from disk, processor was idle
+[24423540 us] DRIVER: Completed I/O (READ) for buffer (400:200000)
+[24423540 us] CACHE: Buffer (400:200000) added to cache
+[24423540 us] CACHE: List 1 [(400:200000), (7000:3500000), (4001:2000500), (8000:4000000), (9600:4800000), (6000:3000000)] | List 2 [(200:100000), (100:50000), (4000:2000000), (9000:4500000)]
+[24423540 us] SCHEDULER: Wake up process P4
+[24423590 us] ... worked for 50 us in disk interrupt handler
+[24423590 us] SCHEDULER: Switch context to process P4
+[24423590 us] SCHEDULER: Process P4 continues system call, request buffer cache
+[24423590 us] CACHE: Buffer (400:200000) found in cache
+[24423590 us] CACHE: List 1 [(400:200000), (7000:3500000), (4001:2000500), (8000:4000000), (9600:4800000), (6000:3000000)] | List 2 [(200:100000), (100:50000), (4000:2000000), (9000:4500000)]
+[24423590 us] SCHEDULER: User mode for process P4
+[24438590 us] ... worked for 15000 us in user mode (completed)
+[24438590 us] SCHEDULER: Process P4 invoked read() for sector 1500000
+[24439590 us] ... worked for 1000 us in system call, request buffer cache
+[24439590 us] CACHE: Buffer for sector 1500000 not found in cache
+[24439590 us] CACHE: Get free buffer
+[24439590 us] CACHE: Buffer (6000:3000000) removed from cache
+[24439590 us] CACHE: List 1 [(400:200000), (7000:3500000), (4001:2000500), (8000:4000000), (9600:4800000)] | List 2 [(200:100000), (100:50000), (4000:2000000), (9000:4500000)]
+[24439590 us] DRIVER: Buffer (3000:1500000) scheduled for I/O (READ), queue: [-:R(3000:1500000)]
+[24439590 us] DRIVER: Device strategy FIFO chose buffer (3000:1500000) (oldest request in queue)
+[24439590 us] DRIVER: Move from track 400 to track 3000 (direct move), seek 1300000 us, rotation delay 30000 us, sector access 120 us
+[24439590 us] DRIVER: Next interrupt from disk will be at 25769710 us
+[24439590 us] SCHEDULER: Block process P4
+[24439590 us] SCHEDULER: Scheduler has nothing to do for 1330120 us
+[25769710 us] DRIVER: Interrupt from disk, processor was idle
+[25769710 us] DRIVER: Completed I/O (READ) for buffer (3000:1500000)
+[25769710 us] CACHE: Buffer (3000:1500000) added to cache
+[25769710 us] CACHE: List 1 [(3000:1500000), (400:200000), (7000:3500000), (4001:2000500), (8000:4000000), (9600:4800000)] | List 2 [(200:100000), (100:50000), (4000:2000000), (9000:4500000)]
+[25769710 us] SCHEDULER: Wake up process P4
+[25769760 us] ... worked for 50 us in disk interrupt handler
+[25769760 us] SCHEDULER: Switch context to process P4
+[25769760 us] SCHEDULER: Process P4 continues system call, request buffer cache
+[25769760 us] CACHE: Buffer (3000:1500000) found in cache
+[25769760 us] CACHE: List 1 [(3000:1500000), (400:200000), (7000:3500000), (4001:2000500), (8000:4000000), (9600:4800000)] | List 2 [(200:100000), (100:50000), (4000:2000000), (9000:4500000)]
+[25769760 us] SCHEDULER: User mode for process P4
+[25784760 us] ... worked for 15000 us in user mode (completed)
+[25784760 us] SCHEDULER: Process P4 exited
+[25784760 us] SCHEDULER: All processes completed
+[25784760 us] SCHEDULER: Flushing buffer cache
+[25784760 us] CACHE: Buffer (9600:4800000) removed from cache
+[25784760 us] CACHE: Buffer (8000:4000000) removed from cache
+[25784760 us] CACHE: Buffer (4001:2000500) removed from cache
+[25784760 us] CACHE: Buffer (7000:3500000) removed from cache
+[25784760 us] CACHE: Buffer (400:200000) removed from cache
+[25784760 us] CACHE: Buffer (3000:1500000) removed from cache
+[25784760 us] CACHE: Buffer (9000:4500000) removed from cache
+[25784760 us] CACHE: Buffer (4000:2000000) removed from cache
+[25784760 us] CACHE: Buffer (100:50000) removed from cache
+[25784760 us] CACHE: Buffer (200:100000) removed from cache
+[25784760 us] DRIVER: Buffer (9600:4800000) scheduled for I/O (WRITE), queue: [-:W(9600:4800000)]
+[25784760 us] DRIVER: Buffer (9000:4500000) scheduled for I/O (WRITE), queue: [-:W(9600:4800000), -:W(9000:4500000)]
+[25784760 us] DRIVER: Buffer (4000:2000000) scheduled for I/O (WRITE), queue: [-:W(9600:4800000), -:W(9000:4500000), -:W(4000:2000000)]
+[25784760 us] DRIVER: Device strategy FIFO chose buffer (9600:4800000) (oldest request in queue)
+[25784760 us] DRIVER: Move from track 3000 to track 9600 (move through the last track), seek 209500 us, rotation delay 30000 us, sector access 120 us
+[25784760 us] DRIVER: Next interrupt from disk will be at 26024380 us
+[25784760 us] SCHEDULER: Scheduler has nothing to do for 239620 us
+[26024380 us] DRIVER: Interrupt from disk, processor was idle
+[26024380 us] DRIVER: Completed I/O (WRITE) for buffer (9600:4800000)
+[26024430 us] ... worked for 50 us in disk interrupt handler
+[26024430 us] DRIVER: Device strategy FIFO chose buffer (9000:4500000) (oldest request in queue)
+[26024430 us] DRIVER: Move from track 9600 to track 9000 (direct move), seek 300000 us, rotation delay 30000 us, sector access 120 us
+[26024430 us] DRIVER: Next interrupt from disk will be at 26354550 us
+[26024430 us] SCHEDULER: Scheduler has nothing to do for 330120 us
+[26354550 us] DRIVER: Interrupt from disk, processor was idle
+[26354550 us] DRIVER: Completed I/O (WRITE) for buffer (9000:4500000)
+[26354600 us] ... worked for 50 us in disk interrupt handler
+[26354600 us] DRIVER: Device strategy FIFO chose buffer (4000:2000000) (oldest request in queue)
+[26354600 us] DRIVER: Move from track 9000 to track 4000 (move through the first track), seek 2010000 us, rotation delay 30000 us, sector access 120 us
+[26354600 us] DRIVER: Next interrupt from disk will be at 28394720 us
+[26354600 us] SCHEDULER: Scheduler has nothing to do for 2040120 us
+[28394720 us] DRIVER: Interrupt from disk, processor was idle
+[28394720 us] DRIVER: Completed I/O (WRITE) for buffer (4000:2000000)
+[28394770 us] ... worked for 50 us in disk interrupt handler
+[28394770 us] SCHEDULER: Scheduler has nothing to do, exit
+
+FIFO: total time 28394770 us, total seek time 27395500 us
+
+====================================================================================================
+Buffer cache LRU (right segment max 4)
+Device strategy LOOK
+
+Process P1: [('R', 100000), ('W', 2500000), ('R', 100000), ('R', 4000000), ('W', 100250), ('R', 2500000), ('R', 3000000), ('R', 4000000)]
+Process P2: [('R', 1000000), ('R', 3000000), ('W', 1000000), ('R', 4500000), ('R', 1000000), ('W', 2000000), ('R', 3500000), ('R', 50000)]
+Process P3: [('W', 4500000), ('R', 50000), ('R', 1000500), ('R', 4500000), ('R', 2000000), ('R', 50000), ('W', 1500000), ('R', 100000)]
+Process P4: [('R', 2000500), ('R', 4800000), ('R', 200000), ('W', 4800000), ('R', 2000500), ('R', 3500000), ('R', 200000), ('R', 1500000)]
+
+Settings (us): buffers 10, tracks 10000, sectors per track 500
+    syscall read 1000, syscall write 1000, disk interrupt 50, quantum 20000
+    before writing 15000, after reading 15000, track seek 500, rewind seek 10000
+    rotation delay 30000, sector access 120
+
+[       0 us] SCHEDULER: Switch context to process P1
+[       0 us] SCHEDULER: Process P1 invoked read() for sector 100000
+[    1000 us] ... worked for 1000 us in system call, request buffer cache
+[    1000 us] CACHE: Buffer for sector 100000 not found in cache
+[    1000 us] CACHE: Get free buffer
+[    1000 us] DRIVER: Buffer (200:100000) scheduled for I/O (READ), queue: [-:R(200:100000)]
+[    1000 us] DRIVER: Device strategy LOOK chose buffer (200:100000) (next buffer for current direction (increasing sectors))
+[    1000 us] DRIVER: Move from track 0 to track 200 (direct move), seek 100000 us, rotation delay 30000 us, sector access 120 us
+[    1000 us] DRIVER: Next interrupt from disk will be at 131120 us
+[    1000 us] SCHEDULER: Block process P1
+[    1000 us] SCHEDULER: Switch context to process P2
+[    1000 us] SCHEDULER: Process P2 invoked read() for sector 1000000
+[    2000 us] ... worked for 1000 us in system call, request buffer cache
+[    2000 us] CACHE: Buffer for sector 1000000 not found in cache
+[    2000 us] CACHE: Get free buffer
+[    2000 us] DRIVER: Buffer (2000:1000000) scheduled for I/O (READ), queue: [-:R(2000:1000000)]
+[    2000 us] SCHEDULER: Block process P2
+[    2000 us] SCHEDULER: Switch context to process P3
+[    2000 us] SCHEDULER: User mode for process P3
+[   17000 us] ... worked for 15000 us in user mode (completed)
+[   17000 us] SCHEDULER: Process P3 invoked write() for sector 4500000
+[   18000 us] ... worked for 1000 us in system call, request buffer cache
+[   18000 us] CACHE: Buffer for sector 4500000 not found in cache
+[   18000 us] CACHE: Get free buffer
+[   18000 us] DRIVER: Buffer (9000:4500000) scheduled for I/O (READ), queue: [-:R(2000:1000000), -:R(9000:4500000)]
+[   18000 us] SCHEDULER: Block process P3
+[   18000 us] SCHEDULER: Switch context to process P4
+[   18000 us] SCHEDULER: Process P4 invoked read() for sector 2000500
+[   19000 us] ... worked for 1000 us in system call, request buffer cache
+[   19000 us] CACHE: Buffer for sector 2000500 not found in cache
+[   19000 us] CACHE: Get free buffer
+[   19000 us] DRIVER: Buffer (4001:2000500) scheduled for I/O (READ), queue: [-:R(2000:1000000), -:R(4001:2000500), -:R(9000:4500000)]
+[   19000 us] SCHEDULER: Block process P4
+[   19000 us] SCHEDULER: Scheduler has nothing to do for 112120 us
+[  131120 us] DRIVER: Interrupt from disk, processor was idle
+[  131120 us] DRIVER: Completed I/O (READ) for buffer (200:100000)
+[  131120 us] CACHE: Buffer (200:100000) added to cache
+[  131120 us] CACHE: List 1 [(200:100000)] | List 2 []
+[  131120 us] SCHEDULER: Wake up process P1
+[  131170 us] ... worked for 50 us in disk interrupt handler
+[  131170 us] DRIVER: Device strategy LOOK chose buffer (2000:1000000) (next buffer for current direction (increasing sectors))
+[  131170 us] DRIVER: Move from track 200 to track 2000 (direct move), seek 900000 us, rotation delay 30000 us, sector access 120 us
+[  131170 us] DRIVER: Next interrupt from disk will be at 1061290 us
+[  131170 us] SCHEDULER: Switch context to process P1
+[  131170 us] SCHEDULER: Process P1 continues system call, request buffer cache
+[  131170 us] CACHE: Buffer (200:100000) found in cache
+[  131170 us] CACHE: List 1 [(200:100000)] | List 2 []
+[  131170 us] SCHEDULER: User mode for process P1
+[  146170 us] ... worked for 15000 us in user mode (completed)
+[  146170 us] SCHEDULER: User mode for process P1
+[  151170 us] ... worked for 5000 us in user mode
+[  151170 us] SCHEDULER: Quantum of process P1 is over, move it to the end of RunQ
+[  151170 us] SCHEDULER: Switch context to process P1
+[  161170 us] ... worked for 10000 us in user mode (completed)
+[  161170 us] SCHEDULER: Process P1 invoked write() for sector 2500000
+[  162170 us] ... worked for 1000 us in system call, request buffer cache
+[  162170 us] CACHE: Buffer for sector 2500000 not found in cache
+[  162170 us] CACHE: Get free buffer
+[  162170 us] DRIVER: Buffer (5000:2500000) scheduled for I/O (READ), queue: [-:R(4001:2000500), -:R(5000:2500000), -:R(9000:4500000)]
+[  162170 us] SCHEDULER: Block process P1
+[  162170 us] SCHEDULER: Scheduler has nothing to do for 899120 us
+[ 1061290 us] DRIVER: Interrupt from disk, processor was idle
+[ 1061290 us] DRIVER: Completed I/O (READ) for buffer (2000:1000000)
+[ 1061290 us] CACHE: Buffer (2000:1000000) added to cache
+[ 1061290 us] CACHE: List 1 [(2000:1000000), (200:100000)] | List 2 []
+[ 1061290 us] SCHEDULER: Wake up process P2
+[ 1061340 us] ... worked for 50 us in disk interrupt handler
+[ 1061340 us] DRIVER: Device strategy LOOK chose buffer (4001:2000500) (next buffer for current direction (increasing sectors))
+[ 1061340 us] DRIVER: Move from track 2000 to track 4001 (direct move), seek 1000500 us, rotation delay 30000 us, sector access 120 us
+[ 1061340 us] DRIVER: Next interrupt from disk will be at 2091960 us
+[ 1061340 us] SCHEDULER: Switch context to process P2
+[ 1061340 us] SCHEDULER: Process P2 continues system call, request buffer cache
+[ 1061340 us] CACHE: Buffer (2000:1000000) found in cache
+[ 1061340 us] CACHE: List 1 [(2000:1000000), (200:100000)] | List 2 []
+[ 1061340 us] SCHEDULER: User mode for process P2
+[ 1076340 us] ... worked for 15000 us in user mode (completed)
+[ 1076340 us] SCHEDULER: Process P2 invoked read() for sector 3000000
+[ 1077340 us] ... worked for 1000 us in system call, request buffer cache
+[ 1077340 us] CACHE: Buffer for sector 3000000 not found in cache
+[ 1077340 us] CACHE: Get free buffer
+[ 1077340 us] DRIVER: Buffer (6000:3000000) scheduled for I/O (READ), queue: [-:R(5000:2500000), -:R(6000:3000000), -:R(9000:4500000)]
+[ 1077340 us] SCHEDULER: Block process P2
+[ 1077340 us] SCHEDULER: Scheduler has nothing to do for 1014620 us
+[ 2091960 us] DRIVER: Interrupt from disk, processor was idle
+[ 2091960 us] DRIVER: Completed I/O (READ) for buffer (4001:2000500)
+[ 2091960 us] CACHE: Buffer (4001:2000500) added to cache
+[ 2091960 us] CACHE: List 1 [(4001:2000500), (2000:1000000), (200:100000)] | List 2 []
+[ 2091960 us] SCHEDULER: Wake up process P4
+[ 2092010 us] ... worked for 50 us in disk interrupt handler
+[ 2092010 us] DRIVER: Device strategy LOOK chose buffer (5000:2500000) (next buffer for current direction (increasing sectors))
+[ 2092010 us] DRIVER: Move from track 4001 to track 5000 (direct move), seek 499500 us, rotation delay 30000 us, sector access 120 us
+[ 2092010 us] DRIVER: Next interrupt from disk will be at 2621630 us
+[ 2092010 us] SCHEDULER: Switch context to process P4
+[ 2092010 us] SCHEDULER: Process P4 continues system call, request buffer cache
+[ 2092010 us] CACHE: Buffer (4001:2000500) found in cache
+[ 2092010 us] CACHE: List 1 [(4001:2000500), (2000:1000000), (200:100000)] | List 2 []
+[ 2092010 us] SCHEDULER: User mode for process P4
+[ 2107010 us] ... worked for 15000 us in user mode (completed)
+[ 2107010 us] SCHEDULER: Process P4 invoked read() for sector 4800000
+[ 2108010 us] ... worked for 1000 us in system call, request buffer cache
+[ 2108010 us] CACHE: Buffer for sector 4800000 not found in cache
+[ 2108010 us] CACHE: Get free buffer
+[ 2108010 us] DRIVER: Buffer (9600:4800000) scheduled for I/O (READ), queue: [-:R(6000:3000000), -:R(9000:4500000), -:R(9600:4800000)]
+[ 2108010 us] SCHEDULER: Block process P4
+[ 2108010 us] SCHEDULER: Scheduler has nothing to do for 513620 us
+[ 2621630 us] DRIVER: Interrupt from disk, processor was idle
+[ 2621630 us] DRIVER: Completed I/O (READ) for buffer (5000:2500000)
+[ 2621630 us] CACHE: Buffer (5000:2500000) added to cache
+[ 2621630 us] CACHE: List 1 [(5000:2500000), (4001:2000500), (2000:1000000), (200:100000)] | List 2 []
+[ 2621630 us] SCHEDULER: Wake up process P1
+[ 2621680 us] ... worked for 50 us in disk interrupt handler
+[ 2621680 us] DRIVER: Device strategy LOOK chose buffer (6000:3000000) (next buffer for current direction (increasing sectors))
+[ 2621680 us] DRIVER: Move from track 5000 to track 6000 (direct move), seek 500000 us, rotation delay 30000 us, sector access 120 us
+[ 2621680 us] DRIVER: Next interrupt from disk will be at 3151800 us
+[ 2621680 us] SCHEDULER: Switch context to process P1
+[ 2621680 us] SCHEDULER: Process P1 continues system call, request buffer cache
+[ 2621680 us] CACHE: Buffer (5000:2500000) found in cache
+[ 2621680 us] SCHEDULER: Process P1 modified buffer (5000:2500000)
+[ 2621680 us] CACHE: List 1 [(5000:2500000), (4001:2000500), (2000:1000000), (200:100000)] | List 2 []
+[ 2621680 us] SCHEDULER: Process P1 invoked read() for sector 100000
+[ 2622680 us] ... worked for 1000 us in system call, request buffer cache
+[ 2622680 us] CACHE: Buffer (200:100000) found in cache
+[ 2622680 us] CACHE: List 1 [(5000:2500000), (4001:2000500), (2000:1000000)] | List 2 [(200:100000)]
+[ 2622680 us] SCHEDULER: User mode for process P1
+[ 2637680 us] ... worked for 15000 us in user mode (completed)
+[ 2637680 us] SCHEDULER: Process P1 invoked read() for sector 4000000
+[ 2638680 us] ... worked for 1000 us in system call, request buffer cache
+[ 2638680 us] CACHE: Buffer for sector 4000000 not found in cache
+[ 2638680 us] CACHE: Get free buffer
+[ 2638680 us] DRIVER: Buffer (8000:4000000) scheduled for I/O (READ), queue: [-:R(8000:4000000), -:R(9000:4500000), -:R(9600:4800000)]
+[ 2638680 us] SCHEDULER: Block process P1
+[ 2638680 us] SCHEDULER: Scheduler has nothing to do for 513120 us
+[ 3151800 us] DRIVER: Interrupt from disk, processor was idle
+[ 3151800 us] DRIVER: Completed I/O (READ) for buffer (6000:3000000)
+[ 3151800 us] CACHE: Buffer (6000:3000000) added to cache
+[ 3151800 us] CACHE: List 1 [(6000:3000000), (5000:2500000), (4001:2000500), (2000:1000000)] | List 2 [(200:100000)]
+[ 3151800 us] SCHEDULER: Wake up process P2
+[ 3151850 us] ... worked for 50 us in disk interrupt handler
+[ 3151850 us] DRIVER: Device strategy LOOK chose buffer (8000:4000000) (next buffer for current direction (increasing sectors))
+[ 3151850 us] DRIVER: Move from track 6000 to track 8000 (direct move), seek 1000000 us, rotation delay 30000 us, sector access 120 us
+[ 3151850 us] DRIVER: Next interrupt from disk will be at 4181970 us
+[ 3151850 us] SCHEDULER: Switch context to process P2
+[ 3151850 us] SCHEDULER: Process P2 continues system call, request buffer cache
+[ 3151850 us] CACHE: Buffer (6000:3000000) found in cache
+[ 3151850 us] CACHE: List 1 [(6000:3000000), (5000:2500000), (4001:2000500), (2000:1000000)] | List 2 [(200:100000)]
+[ 3151850 us] SCHEDULER: User mode for process P2
+[ 3166850 us] ... worked for 15000 us in user mode (completed)
+[ 3166850 us] SCHEDULER: User mode for process P2
+[ 3171850 us] ... worked for 5000 us in user mode
+[ 3171850 us] SCHEDULER: Quantum of process P2 is over, move it to the end of RunQ
+[ 3171850 us] SCHEDULER: Switch context to process P2
+[ 3181850 us] ... worked for 10000 us in user mode (completed)
+[ 3181850 us] SCHEDULER: Process P2 invoked write() for sector 1000000
+[ 3182850 us] ... worked for 1000 us in system call, request buffer cache
+[ 3182850 us] CACHE: Buffer (2000:1000000) found in cache
+[ 3182850 us] SCHEDULER: Process P2 modified buffer (2000:1000000)
+[ 3182850 us] CACHE: List 1 [(6000:3000000), (5000:2500000), (4001:2000500)] | List 2 [(2000:1000000), (200:100000)]
+[ 3182850 us] SCHEDULER: Process P2 invoked read() for sector 4500000
+[ 3183850 us] ... worked for 1000 us in system call, request buffer cache
+[ 3183850 us] CACHE: Buffer for sector 4500000 not found in cache
+[ 3183850 us] SCHEDULER: But this buffer is scheduled for I/O (READ)
+[ 3183850 us] SCHEDULER: Block process P2
+[ 3183850 us] SCHEDULER: Scheduler has nothing to do for 998120 us
+[ 4181970 us] DRIVER: Interrupt from disk, processor was idle
+[ 4181970 us] DRIVER: Completed I/O (READ) for buffer (8000:4000000)
+[ 4181970 us] CACHE: Buffer (8000:4000000) added to cache
+[ 4181970 us] CACHE: List 1 [(8000:4000000), (6000:3000000), (5000:2500000), (4001:2000500)] | List 2 [(2000:1000000), (200:100000)]
+[ 4181970 us] SCHEDULER: Wake up process P1
+[ 4182020 us] ... worked for 50 us in disk interrupt handler
+[ 4182020 us] DRIVER: Device strategy LOOK chose buffer (9000:4500000) (next buffer for current direction (increasing sectors))
+[ 4182020 us] DRIVER: Move from track 8000 to track 9000 (direct move), seek 500000 us, rotation delay 30000 us, sector access 120 us
+[ 4182020 us] DRIVER: Next interrupt from disk will be at 4712140 us
+[ 4182020 us] SCHEDULER: Switch context to process P1
+[ 4182020 us] SCHEDULER: Process P1 continues system call, request buffer cache
+[ 4182020 us] CACHE: Buffer (8000:4000000) found in cache
+[ 4182020 us] CACHE: List 1 [(8000:4000000), (6000:3000000), (5000:2500000), (4001:2000500)] | List 2 [(2000:1000000), (200:100000)]
+[ 4182020 us] SCHEDULER: User mode for process P1
+[ 4197020 us] ... worked for 15000 us in user mode (completed)
+[ 4197020 us] SCHEDULER: User mode for process P1
+[ 4202020 us] ... worked for 5000 us in user mode
+[ 4202020 us] SCHEDULER: Quantum of process P1 is over, move it to the end of RunQ
+[ 4202020 us] SCHEDULER: Switch context to process P1
+[ 4212020 us] ... worked for 10000 us in user mode (completed)
+[ 4212020 us] SCHEDULER: Process P1 invoked write() for sector 100250
+[ 4213020 us] ... worked for 1000 us in system call, request buffer cache
+[ 4213020 us] CACHE: Buffer for sector 100250 not found in cache
+[ 4213020 us] CACHE: Get free buffer
+[ 4213020 us] DRIVER: Buffer (200:100250) scheduled for I/O (READ), queue: [-:R(200:100250), -:R(9600:4800000)]
+[ 4213020 us] SCHEDULER: Block process P1
+[ 4213020 us] SCHEDULER: Scheduler has nothing to do for 499120 us
+[ 4712140 us] DRIVER: Interrupt from disk, processor was idle
+[ 4712140 us] DRIVER: Completed I/O (READ) for buffer (9000:4500000)
+[ 4712140 us] CACHE: Buffer (9000:4500000) added to cache
+[ 4712140 us] CACHE: List 1 [(9000:4500000), (8000:4000000), (6000:3000000), (5000:2500000), (4001:2000500)] | List 2 [(2000:1000000), (200:100000)]
+[ 4712140 us] SCHEDULER: Wake up process P3
+[ 4712140 us] SCHEDULER: Wake up process P2
+[ 4712190 us] ... worked for 50 us in disk interrupt handler
+[ 4712190 us] DRIVER: Device strategy LOOK chose buffer (9600:4800000) (next buffer for current direction (increasing sectors))
+[ 4712190 us] DRIVER: Move from track 9000 to track 9600 (move through the last track), seek 209500 us, rotation delay 30000 us, sector access 120 us
+[ 4712190 us] DRIVER: Next interrupt from disk will be at 4951810 us
+[ 4712190 us] SCHEDULER: Switch context to process P3
+[ 4712190 us] SCHEDULER: Process P3 continues system call, request buffer cache
+[ 4712190 us] CACHE: Buffer (9000:4500000) found in cache
+[ 4712190 us] SCHEDULER: Process P3 modified buffer (9000:4500000)
+[ 4712190 us] CACHE: List 1 [(9000:4500000), (8000:4000000), (6000:3000000), (5000:2500000), (4001:2000500)] | List 2 [(2000:1000000), (200:100000)]
+[ 4712190 us] SCHEDULER: Process P3 invoked read() for sector 50000
+[ 4713190 us] ... worked for 1000 us in system call, request buffer cache
+[ 4713190 us] CACHE: Buffer for sector 50000 not found in cache
+[ 4713190 us] CACHE: Get free buffer
+[ 4713190 us] DRIVER: Buffer (100:50000) scheduled for I/O (READ), queue: [-:R(100:50000), -:R(200:100250)]
+[ 4713190 us] SCHEDULER: Block process P3
+[ 4713190 us] SCHEDULER: Switch context to process P2
+[ 4713190 us] SCHEDULER: Process P2 continues system call, request buffer cache
+[ 4713190 us] CACHE: Buffer (9000:4500000) found in cache
+[ 4713190 us] CACHE: List 1 [(8000:4000000), (6000:3000000), (5000:2500000), (4001:2000500)] | List 2 [(9000:4500000), (2000:1000000), (200:100000)]
+[ 4713190 us] SCHEDULER: User mode for process P2
+[ 4728190 us] ... worked for 15000 us in user mode (completed)
+[ 4728190 us] SCHEDULER: Process P2 invoked read() for sector 1000000
+[ 4729190 us] ... worked for 1000 us in system call, request buffer cache
+[ 4729190 us] CACHE: Buffer (2000:1000000) found in cache
+[ 4729190 us] CACHE: List 1 [(8000:4000000), (6000:3000000), (5000:2500000), (4001:2000500)] | List 2 [(2000:1000000), (9000:4500000), (200:100000)]
+[ 4729190 us] SCHEDULER: User mode for process P2
+[ 4733190 us] ... worked for 4000 us in user mode
+[ 4733190 us] SCHEDULER: Quantum of process P2 is over, move it to the end of RunQ
+[ 4733190 us] SCHEDULER: Switch context to process P2
+[ 4744190 us] ... worked for 11000 us in user mode (completed)
+[ 4744190 us] SCHEDULER: User mode for process P2
+[ 4753190 us] ... worked for 9000 us in user mode
+[ 4753190 us] SCHEDULER: Quantum of process P2 is over, move it to the end of RunQ
+[ 4753190 us] SCHEDULER: Switch context to process P2
+[ 4759190 us] ... worked for 6000 us in user mode (completed)
+[ 4759190 us] SCHEDULER: Process P2 invoked write() for sector 2000000
+[ 4760190 us] ... worked for 1000 us in system call, request buffer cache
+[ 4760190 us] CACHE: Buffer for sector 2000000 not found in cache
+[ 4760190 us] CACHE: Get free buffer
+[ 4760190 us] CACHE: Buffer (4001:2000500) removed from cache
+[ 4760190 us] CACHE: List 1 [(8000:4000000), (6000:3000000), (5000:2500000)] | List 2 [(2000:1000000), (9000:4500000), (200:100000)]
+[ 4760190 us] DRIVER: Buffer (4000:2000000) scheduled for I/O (READ), queue: [-:R(100:50000), -:R(200:100250), -:R(4000:2000000)]
+[ 4760190 us] SCHEDULER: Block process P2
+[ 4760190 us] SCHEDULER: Scheduler has nothing to do for 191620 us
+[ 4951810 us] DRIVER: Interrupt from disk, processor was idle
+[ 4951810 us] DRIVER: Completed I/O (READ) for buffer (9600:4800000)
+[ 4951810 us] CACHE: Buffer (9600:4800000) added to cache
+[ 4951810 us] CACHE: List 1 [(9600:4800000), (8000:4000000), (6000:3000000), (5000:2500000)] | List 2 [(2000:1000000), (9000:4500000), (200:100000)]
+[ 4951810 us] SCHEDULER: Wake up process P4
+[ 4951860 us] ... worked for 50 us in disk interrupt handler
+[ 4951860 us] DRIVER: Device strategy LOOK chose buffer (100:50000) (no requests for current direction, fastest move is to the first request in queue, new direction: increasing)
+[ 4951860 us] DRIVER: Move from track 9600 to track 100 (move through the first track), seek 60000 us, rotation delay 30000 us, sector access 120 us
+[ 4951860 us] DRIVER: Next interrupt from disk will be at 5041980 us
+[ 4951860 us] SCHEDULER: Switch context to process P4
+[ 4951860 us] SCHEDULER: Process P4 continues system call, request buffer cache
+[ 4951860 us] CACHE: Buffer (9600:4800000) found in cache
+[ 4951860 us] CACHE: List 1 [(9600:4800000), (8000:4000000), (6000:3000000), (5000:2500000)] | List 2 [(2000:1000000), (9000:4500000), (200:100000)]
+[ 4951860 us] SCHEDULER: User mode for process P4
+[ 4966860 us] ... worked for 15000 us in user mode (completed)
+[ 4966860 us] SCHEDULER: Process P4 invoked read() for sector 200000
+[ 4967860 us] ... worked for 1000 us in system call, request buffer cache
+[ 4967860 us] CACHE: Buffer for sector 200000 not found in cache
+[ 4967860 us] CACHE: Get free buffer
+[ 4967860 us] CACHE: Buffer (5000:2500000) removed from cache
+[ 4967860 us] CACHE: List 1 [(9600:4800000), (8000:4000000), (6000:3000000)] | List 2 [(2000:1000000), (9000:4500000), (200:100000)]
+[ 4967860 us] SCHEDULER: This buffer was modified, will write it
+[ 4967860 us] DRIVER: Buffer (5000:2500000) scheduled for I/O (WRITE), queue: [-:R(200:100250), -:R(4000:2000000), -:W(5000:2500000)]
+[ 4967860 us] SCHEDULER: Block process P4
+[ 4967860 us] SCHEDULER: Scheduler has nothing to do for 74120 us
+[ 5041980 us] DRIVER: Interrupt from disk, processor was idle
+[ 5041980 us] DRIVER: Completed I/O (READ) for buffer (100:50000)
+[ 5041980 us] CACHE: Buffer (100:50000) added to cache
+[ 5041980 us] CACHE: List 1 [(100:50000), (9600:4800000), (8000:4000000), (6000:3000000)] | List 2 [(2000:1000000), (9000:4500000), (200:100000)]
+[ 5041980 us] SCHEDULER: Wake up process P3
+[ 5042030 us] ... worked for 50 us in disk interrupt handler
+[ 5042030 us] DRIVER: Device strategy LOOK chose buffer (200:100250) (next buffer for current direction (increasing sectors))
+[ 5042030 us] DRIVER: Move from track 100 to track 200 (direct move), seek 50000 us, rotation delay 30000 us, sector access 120 us
+[ 5042030 us] DRIVER: Next interrupt from disk will be at 5122150 us
+[ 5042030 us] SCHEDULER: Switch context to process P3
+[ 5042030 us] SCHEDULER: Process P3 continues system call, request buffer cache
+[ 5042030 us] CACHE: Buffer (100:50000) found in cache
+[ 5042030 us] CACHE: List 1 [(100:50000), (9600:4800000), (8000:4000000), (6000:3000000)] | List 2 [(2000:1000000), (9000:4500000), (200:100000)]
+[ 5042030 us] SCHEDULER: User mode for process P3
+[ 5057030 us] ... worked for 15000 us in user mode (completed)
+[ 5057030 us] SCHEDULER: Process P3 invoked read() for sector 1000500
+[ 5058030 us] ... worked for 1000 us in system call, request buffer cache
+[ 5058030 us] CACHE: Buffer for sector 1000500 not found in cache
+[ 5058030 us] CACHE: Get free buffer
+[ 5058030 us] CACHE: Buffer (6000:3000000) removed from cache
+[ 5058030 us] CACHE: List 1 [(100:50000), (9600:4800000), (8000:4000000)] | List 2 [(2000:1000000), (9000:4500000), (200:100000)]
+[ 5058030 us] DRIVER: Buffer (2001:1000500) scheduled for I/O (READ), queue: [-:R(2001:1000500), -:R(4000:2000000), -:W(5000:2500000)]
+[ 5058030 us] SCHEDULER: Block process P3
+[ 5058030 us] SCHEDULER: Scheduler has nothing to do for 64120 us
+[ 5122150 us] DRIVER: Interrupt from disk, processor was idle
+[ 5122150 us] DRIVER: Completed I/O (READ) for buffer (200:100250)
+[ 5122150 us] CACHE: Buffer (200:100250) added to cache
+[ 5122150 us] CACHE: List 1 [(200:100250), (100:50000), (9600:4800000), (8000:4000000)] | List 2 [(2000:1000000), (9000:4500000), (200:100000)]
+[ 5122150 us] SCHEDULER: Wake up process P1
+[ 5122200 us] ... worked for 50 us in disk interrupt handler
+[ 5122200 us] DRIVER: Device strategy LOOK chose buffer (2001:1000500) (next buffer for current direction (increasing sectors))
+[ 5122200 us] DRIVER: Move from track 200 to track 2001 (direct move), seek 900500 us, rotation delay 30000 us, sector access 120 us
+[ 5122200 us] DRIVER: Next interrupt from disk will be at 6052820 us
+[ 5122200 us] SCHEDULER: Switch context to process P1
+[ 5122200 us] SCHEDULER: Process P1 continues system call, request buffer cache
+[ 5122200 us] CACHE: Buffer (200:100250) found in cache
+[ 5122200 us] SCHEDULER: Process P1 modified buffer (200:100250)
+[ 5122200 us] CACHE: List 1 [(200:100250), (100:50000), (9600:4800000), (8000:4000000)] | List 2 [(2000:1000000), (9000:4500000), (200:100000)]
+[ 5122200 us] SCHEDULER: Process P1 invoked read() for sector 2500000
+[ 5123200 us] ... worked for 1000 us in system call, request buffer cache
+[ 5123200 us] CACHE: Buffer for sector 2500000 not found in cache
+[ 5123200 us] CACHE: Get free buffer
+[ 5123200 us] CACHE: Buffer (8000:4000000) removed from cache
+[ 5123200 us] CACHE: List 1 [(200:100250), (100:50000), (9600:4800000)] | List 2 [(2000:1000000), (9000:4500000), (200:100000)]
+[ 5123200 us] DRIVER: Buffer (5000:2500000) scheduled for I/O (READ), queue: [-:R(4000:2000000), -:W(5000:2500000), -:R(5000:2500000)]
+[ 5123200 us] SCHEDULER: Block process P1
+[ 5123200 us] SCHEDULER: Scheduler has nothing to do for 929620 us
+[ 6052820 us] DRIVER: Interrupt from disk, processor was idle
+[ 6052820 us] DRIVER: Completed I/O (READ) for buffer (2001:1000500)
+[ 6052820 us] CACHE: Buffer (2001:1000500) added to cache
+[ 6052820 us] CACHE: List 1 [(2001:1000500), (200:100250), (100:50000), (9600:4800000)] | List 2 [(2000:1000000), (9000:4500000), (200:100000)]
+[ 6052820 us] SCHEDULER: Wake up process P3
+[ 6052870 us] ... worked for 50 us in disk interrupt handler
+[ 6052870 us] DRIVER: Device strategy LOOK chose buffer (4000:2000000) (next buffer for current direction (increasing sectors))
+[ 6052870 us] DRIVER: Move from track 2001 to track 4000 (direct move), seek 999500 us, rotation delay 30000 us, sector access 120 us
+[ 6052870 us] DRIVER: Next interrupt from disk will be at 7082490 us
+[ 6052870 us] SCHEDULER: Switch context to process P3
+[ 6052870 us] SCHEDULER: Process P3 continues system call, request buffer cache
+[ 6052870 us] CACHE: Buffer (2001:1000500) found in cache
+[ 6052870 us] CACHE: List 1 [(2001:1000500), (200:100250), (100:50000), (9600:4800000)] | List 2 [(2000:1000000), (9000:4500000), (200:100000)]
+[ 6052870 us] SCHEDULER: User mode for process P3
+[ 6067870 us] ... worked for 15000 us in user mode (completed)
+[ 6067870 us] SCHEDULER: Process P3 invoked read() for sector 4500000
+[ 6068870 us] ... worked for 1000 us in system call, request buffer cache
+[ 6068870 us] CACHE: Buffer (9000:4500000) found in cache
+[ 6068870 us] CACHE: List 1 [(2001:1000500), (200:100250), (100:50000), (9600:4800000)] | List 2 [(9000:4500000), (2000:1000000), (200:100000)]
+[ 6068870 us] SCHEDULER: User mode for process P3
+[ 6072870 us] ... worked for 4000 us in user mode
+[ 6072870 us] SCHEDULER: Quantum of process P3 is over, move it to the end of RunQ
+[ 6072870 us] SCHEDULER: Switch context to process P3
+[ 6083870 us] ... worked for 11000 us in user mode (completed)
+[ 6083870 us] SCHEDULER: Process P3 invoked read() for sector 2000000
+[ 6084870 us] ... worked for 1000 us in system call, request buffer cache
+[ 6084870 us] CACHE: Buffer for sector 2000000 not found in cache
+[ 6084870 us] SCHEDULER: But this buffer is scheduled for I/O (READ)
+[ 6084870 us] SCHEDULER: Block process P3
+[ 6084870 us] SCHEDULER: Scheduler has nothing to do for 997620 us
+[ 7082490 us] DRIVER: Interrupt from disk, processor was idle
+[ 7082490 us] DRIVER: Completed I/O (READ) for buffer (4000:2000000)
+[ 7082490 us] CACHE: Buffer (4000:2000000) added to cache
+[ 7082490 us] CACHE: List 1 [(4000:2000000), (2001:1000500), (200:100250), (100:50000), (9600:4800000)] | List 2 [(9000:4500000), (2000:1000000), (200:100000)]
+[ 7082490 us] SCHEDULER: Wake up process P2
+[ 7082490 us] SCHEDULER: Wake up process P3
+[ 7082540 us] ... worked for 50 us in disk interrupt handler
+[ 7082540 us] DRIVER: Device strategy LOOK chose buffer (5000:2500000) (next buffer for current direction (increasing sectors))
+[ 7082540 us] DRIVER: Move from track 4000 to track 5000 (direct move), seek 500000 us, rotation delay 30000 us, sector access 120 us
+[ 7082540 us] DRIVER: Next interrupt from disk will be at 7612660 us
+[ 7082540 us] SCHEDULER: Switch context to process P2
+[ 7082540 us] SCHEDULER: Process P2 continues system call, request buffer cache
+[ 7082540 us] CACHE: Buffer (4000:2000000) found in cache
+[ 7082540 us] SCHEDULER: Process P2 modified buffer (4000:2000000)
+[ 7082540 us] CACHE: List 1 [(4000:2000000), (2001:1000500), (200:100250), (100:50000), (9600:4800000)] | List 2 [(9000:4500000), (2000:1000000), (200:100000)]
+[ 7082540 us] SCHEDULER: Process P2 invoked read() for sector 3500000
+[ 7083540 us] ... worked for 1000 us in system call, request buffer cache
+[ 7083540 us] CACHE: Buffer for sector 3500000 not found in cache
+[ 7083540 us] CACHE: Get free buffer
+[ 7083540 us] CACHE: Buffer (9600:4800000) removed from cache
+[ 7083540 us] CACHE: List 1 [(4000:2000000), (2001:1000500), (200:100250), (100:50000)] | List 2 [(9000:4500000), (2000:1000000), (200:100000)]
+[ 7083540 us] DRIVER: Buffer (7000:3500000) scheduled for I/O (READ), queue: [-:R(5000:2500000), -:R(7000:3500000)]
+[ 7083540 us] SCHEDULER: Block process P2
+[ 7083540 us] SCHEDULER: Switch context to process P3
+[ 7083540 us] SCHEDULER: Process P3 continues system call, request buffer cache
+[ 7083540 us] CACHE: Buffer (4000:2000000) found in cache
+[ 7083540 us] CACHE: List 1 [(2001:1000500), (200:100250), (100:50000)] | List 2 [(4000:2000000), (9000:4500000), (2000:1000000), (200:100000)]
+[ 7083540 us] SCHEDULER: User mode for process P3
+[ 7098540 us] ... worked for 15000 us in user mode (completed)
+[ 7098540 us] SCHEDULER: Process P3 invoked read() for sector 50000
+[ 7099540 us] ... worked for 1000 us in system call, request buffer cache
+[ 7099540 us] CACHE: Buffer (100:50000) found in cache
+[ 7099540 us] CACHE: List 1 [(200:100000), (2001:1000500), (200:100250)] | List 2 [(100:50000), (4000:2000000), (9000:4500000), (2000:1000000)]
+[ 7099540 us] SCHEDULER: User mode for process P3
+[ 7103540 us] ... worked for 4000 us in user mode
+[ 7103540 us] SCHEDULER: Quantum of process P3 is over, move it to the end of RunQ
+[ 7103540 us] SCHEDULER: Switch context to process P3
+[ 7114540 us] ... worked for 11000 us in user mode (completed)
+[ 7114540 us] SCHEDULER: User mode for process P3
+[ 7123540 us] ... worked for 9000 us in user mode
+[ 7123540 us] SCHEDULER: Quantum of process P3 is over, move it to the end of RunQ
+[ 7123540 us] SCHEDULER: Switch context to process P3
+[ 7129540 us] ... worked for 6000 us in user mode (completed)
+[ 7129540 us] SCHEDULER: Process P3 invoked write() for sector 1500000
+[ 7130540 us] ... worked for 1000 us in system call, request buffer cache
+[ 7130540 us] CACHE: Buffer for sector 1500000 not found in cache
+[ 7130540 us] CACHE: Get free buffer
+[ 7130540 us] CACHE: Buffer (200:100250) removed from cache
+[ 7130540 us] CACHE: List 1 [(200:100000), (2001:1000500)] | List 2 [(100:50000), (4000:2000000), (9000:4500000), (2000:1000000)]
+[ 7130540 us] SCHEDULER: This buffer was modified, will write it
+[ 7130540 us] DRIVER: Buffer (200:100250) scheduled for I/O (WRITE), queue: [-:W(200:100250), -:R(5000:2500000), -:R(7000:3500000)]
+[ 7130540 us] SCHEDULER: Block process P3
+[ 7130540 us] SCHEDULER: Scheduler has nothing to do for 482120 us
+[ 7612660 us] DRIVER: Interrupt from disk, processor was idle
+[ 7612660 us] DRIVER: Completed I/O (WRITE) for buffer (5000:2500000)
+[ 7612660 us] DRIVER: Buffer (400:200000) scheduled for I/O (READ), queue: [-:W(200:100250), -:R(400:200000), -:R(5000:2500000), -:R(7000:3500000)]
+[ 7612710 us] ... worked for 50 us in disk interrupt handler
+[ 7612710 us] DRIVER: Device strategy LOOK chose buffer (5000:2500000) (next buffer for current direction (increasing sectors))
+[ 7612710 us] DRIVER: Move from track 5000 to track 5000 (direct move), seek 0 us, rotation delay 30000 us, sector access 120 us
+[ 7612710 us] DRIVER: Next interrupt from disk will be at 7642830 us
+[ 7612710 us] SCHEDULER: Scheduler has nothing to do for 30120 us
+[ 7642830 us] DRIVER: Interrupt from disk, processor was idle
+[ 7642830 us] DRIVER: Completed I/O (READ) for buffer (5000:2500000)
+[ 7642830 us] CACHE: Buffer (5000:2500000) added to cache
+[ 7642830 us] CACHE: List 1 [(5000:2500000), (200:100000), (2001:1000500)] | List 2 [(100:50000), (4000:2000000), (9000:4500000), (2000:1000000)]
+[ 7642830 us] SCHEDULER: Wake up process P1
+[ 7642880 us] ... worked for 50 us in disk interrupt handler
+[ 7642880 us] DRIVER: Device strategy LOOK chose buffer (7000:3500000) (next buffer for current direction (increasing sectors))
+[ 7642880 us] DRIVER: Move from track 5000 to track 7000 (direct move), seek 1000000 us, rotation delay 30000 us, sector access 120 us
+[ 7642880 us] DRIVER: Next interrupt from disk will be at 8673000 us
+[ 7642880 us] SCHEDULER: Switch context to process P1
+[ 7642880 us] SCHEDULER: Process P1 continues system call, request buffer cache
+[ 7642880 us] CACHE: Buffer (5000:2500000) found in cache
+[ 7642880 us] CACHE: List 1 [(5000:2500000), (200:100000), (2001:1000500)] | List 2 [(100:50000), (4000:2000000), (9000:4500000), (2000:1000000)]
+[ 7642880 us] SCHEDULER: User mode for process P1
+[ 7657880 us] ... worked for 15000 us in user mode (completed)
+[ 7657880 us] SCHEDULER: Process P1 invoked read() for sector 3000000
+[ 7658880 us] ... worked for 1000 us in system call, request buffer cache
+[ 7658880 us] CACHE: Buffer for sector 3000000 not found in cache
+[ 7658880 us] CACHE: Get free buffer
+[ 7658880 us] CACHE: Buffer (2001:1000500) removed from cache
+[ 7658880 us] CACHE: List 1 [(5000:2500000), (200:100000)] | List 2 [(100:50000), (4000:2000000), (9000:4500000), (2000:1000000)]
+[ 7658880 us] DRIVER: Buffer (6000:3000000) scheduled for I/O (READ), queue: [-:W(200:100250), -:R(400:200000), -:R(6000:3000000)]
+[ 7658880 us] SCHEDULER: Block process P1
+[ 7658880 us] SCHEDULER: Scheduler has nothing to do for 1014120 us
+[ 8673000 us] DRIVER: Interrupt from disk, processor was idle
+[ 8673000 us] DRIVER: Completed I/O (READ) for buffer (7000:3500000)
+[ 8673000 us] CACHE: Buffer (7000:3500000) added to cache
+[ 8673000 us] CACHE: List 1 [(7000:3500000), (5000:2500000), (200:100000)] | List 2 [(100:50000), (4000:2000000), (9000:4500000), (2000:1000000)]
+[ 8673000 us] SCHEDULER: Wake up process P2
+[ 8673050 us] ... worked for 50 us in disk interrupt handler
+[ 8673050 us] DRIVER: Device strategy LOOK chose buffer (200:100250) (no requests for current direction, fastest move is to the first request in queue, new direction: increasing)
+[ 8673050 us] DRIVER: Move from track 7000 to track 200 (move through the first track), seek 110000 us, rotation delay 30000 us, sector access 120 us
+[ 8673050 us] DRIVER: Next interrupt from disk will be at 8813170 us
+[ 8673050 us] SCHEDULER: Switch context to process P2
+[ 8673050 us] SCHEDULER: Process P2 continues system call, request buffer cache
+[ 8673050 us] CACHE: Buffer (7000:3500000) found in cache
+[ 8673050 us] CACHE: List 1 [(7000:3500000), (5000:2500000), (200:100000)] | List 2 [(100:50000), (4000:2000000), (9000:4500000), (2000:1000000)]
+[ 8673050 us] SCHEDULER: User mode for process P2
+[ 8688050 us] ... worked for 15000 us in user mode (completed)
+[ 8688050 us] SCHEDULER: Process P2 invoked read() for sector 50000
+[ 8689050 us] ... worked for 1000 us in system call, request buffer cache
+[ 8689050 us] CACHE: Buffer (100:50000) found in cache
+[ 8689050 us] CACHE: List 1 [(7000:3500000), (5000:2500000), (200:100000)] | List 2 [(100:50000), (4000:2000000), (9000:4500000), (2000:1000000)]
+[ 8689050 us] SCHEDULER: User mode for process P2
+[ 8693050 us] ... worked for 4000 us in user mode
+[ 8693050 us] SCHEDULER: Quantum of process P2 is over, move it to the end of RunQ
+[ 8693050 us] SCHEDULER: Switch context to process P2
+[ 8704050 us] ... worked for 11000 us in user mode (completed)
+[ 8704050 us] SCHEDULER: Process P2 exited
+[ 8704050 us] SCHEDULER: Scheduler has nothing to do for 109120 us
+[ 8813170 us] DRIVER: Interrupt from disk, processor was idle
+[ 8813170 us] DRIVER: Completed I/O (WRITE) for buffer (200:100250)
+[ 8813170 us] DRIVER: Buffer (3000:1500000) scheduled for I/O (READ), queue: [-:R(400:200000), -:R(3000:1500000), -:R(6000:3000000)]
+[ 8813220 us] ... worked for 50 us in disk interrupt handler
+[ 8813220 us] DRIVER: Device strategy LOOK chose buffer (400:200000) (next buffer for current direction (increasing sectors))
+[ 8813220 us] DRIVER: Move from track 200 to track 400 (direct move), seek 100000 us, rotation delay 30000 us, sector access 120 us
+[ 8813220 us] DRIVER: Next interrupt from disk will be at 8943340 us
+[ 8813220 us] SCHEDULER: Scheduler has nothing to do for 130120 us
+[ 8943340 us] DRIVER: Interrupt from disk, processor was idle
+[ 8943340 us] DRIVER: Completed I/O (READ) for buffer (400:200000)
+[ 8943340 us] CACHE: Buffer (400:200000) added to cache
+[ 8943340 us] CACHE: List 1 [(400:200000), (7000:3500000), (5000:2500000), (200:100000)] | List 2 [(100:50000), (4000:2000000), (9000:4500000), (2000:1000000)]
+[ 8943340 us] SCHEDULER: Wake up process P4
+[ 8943390 us] ... worked for 50 us in disk interrupt handler
+[ 8943390 us] DRIVER: Device strategy LOOK chose buffer (3000:1500000) (next buffer for current direction (increasing sectors))
+[ 8943390 us] DRIVER: Move from track 400 to track 3000 (direct move), seek 1300000 us, rotation delay 30000 us, sector access 120 us
+[ 8943390 us] DRIVER: Next interrupt from disk will be at 10273510 us
+[ 8943390 us] SCHEDULER: Switch context to process P4
+[ 8943390 us] SCHEDULER: Process P4 continues system call, request buffer cache
+[ 8943390 us] CACHE: Buffer (400:200000) found in cache
+[ 8943390 us] CACHE: List 1 [(400:200000), (7000:3500000), (5000:2500000), (200:100000)] | List 2 [(100:50000), (4000:2000000), (9000:4500000), (2000:1000000)]
+[ 8943390 us] SCHEDULER: User mode for process P4
+[ 8958390 us] ... worked for 15000 us in user mode (completed)
+[ 8958390 us] SCHEDULER: User mode for process P4
+[ 8963390 us] ... worked for 5000 us in user mode
+[ 8963390 us] SCHEDULER: Quantum of process P4 is over, move it to the end of RunQ
+[ 8963390 us] SCHEDULER: Switch context to process P4
+[ 8973390 us] ... worked for 10000 us in user mode (completed)
+[ 8973390 us] SCHEDULER: Process P4 invoked write() for sector 4800000
+[ 8974390 us] ... worked for 1000 us in system call, request buffer cache
+[ 8974390 us] CACHE: Buffer for sector 4800000 not found in cache
+[ 8974390 us] CACHE: Get free buffer
+[ 8974390 us] CACHE: Buffer (200:100000) removed from cache
+[ 8974390 us] CACHE: List 1 [(400:200000), (7000:3500000), (5000:2500000)] | List 2 [(100:50000), (4000:2000000), (9000:4500000), (2000:1000000)]
+[ 8974390 us] DRIVER: Buffer (9600:4800000) scheduled for I/O (READ), queue: [-:R(6000:3000000), -:R(9600:4800000)]
+[ 8974390 us] SCHEDULER: Block process P4
+[ 8974390 us] SCHEDULER: Scheduler has nothing to do for 1299120 us
+[10273510 us] DRIVER: Interrupt from disk, processor was idle
+[10273510 us] DRIVER: Completed I/O (READ) for buffer (3000:1500000)
+[10273510 us] CACHE: Buffer (3000:1500000) added to cache
+[10273510 us] CACHE: List 1 [(3000:1500000), (400:200000), (7000:3500000), (5000:2500000)] | List 2 [(100:50000), (4000:2000000), (9000:4500000), (2000:1000000)]
+[10273510 us] SCHEDULER: Wake up process P3
+[10273560 us] ... worked for 50 us in disk interrupt handler
+[10273560 us] DRIVER: Device strategy LOOK chose buffer (6000:3000000) (next buffer for current direction (increasing sectors))
+[10273560 us] DRIVER: Move from track 3000 to track 6000 (direct move), seek 1500000 us, rotation delay 30000 us, sector access 120 us
+[10273560 us] DRIVER: Next interrupt from disk will be at 11803680 us
+[10273560 us] SCHEDULER: Switch context to process P3
+[10273560 us] SCHEDULER: Process P3 continues system call, request buffer cache
+[10273560 us] CACHE: Buffer (3000:1500000) found in cache
+[10273560 us] SCHEDULER: Process P3 modified buffer (3000:1500000)
+[10273560 us] CACHE: List 1 [(3000:1500000), (400:200000), (7000:3500000), (5000:2500000)] | List 2 [(100:50000), (4000:2000000), (9000:4500000), (2000:1000000)]
+[10273560 us] SCHEDULER: Process P3 invoked read() for sector 100000
+[10274560 us] ... worked for 1000 us in system call, request buffer cache
+[10274560 us] CACHE: Buffer for sector 100000 not found in cache
+[10274560 us] CACHE: Get free buffer
+[10274560 us] CACHE: Buffer (5000:2500000) removed from cache
+[10274560 us] CACHE: List 1 [(3000:1500000), (400:200000), (7000:3500000)] | List 2 [(100:50000), (4000:2000000), (9000:4500000), (2000:1000000)]
+[10274560 us] DRIVER: Buffer (200:100000) scheduled for I/O (READ), queue: [-:R(200:100000), -:R(9600:4800000)]
+[10274560 us] SCHEDULER: Block process P3
+[10274560 us] SCHEDULER: Scheduler has nothing to do for 1529120 us
+[11803680 us] DRIVER: Interrupt from disk, processor was idle
+[11803680 us] DRIVER: Completed I/O (READ) for buffer (6000:3000000)
+[11803680 us] CACHE: Buffer (6000:3000000) added to cache
+[11803680 us] CACHE: List 1 [(6000:3000000), (3000:1500000), (400:200000), (7000:3500000)] | List 2 [(100:50000), (4000:2000000), (9000:4500000), (2000:1000000)]
+[11803680 us] SCHEDULER: Wake up process P1
+[11803730 us] ... worked for 50 us in disk interrupt handler
+[11803730 us] DRIVER: Device strategy LOOK chose buffer (9600:4800000) (next buffer for current direction (increasing sectors))
+[11803730 us] DRIVER: Move from track 6000 to track 9600 (move through the last track), seek 209500 us, rotation delay 30000 us, sector access 120 us
+[11803730 us] DRIVER: Next interrupt from disk will be at 12043350 us
+[11803730 us] SCHEDULER: Switch context to process P1
+[11803730 us] SCHEDULER: Process P1 continues system call, request buffer cache
+[11803730 us] CACHE: Buffer (6000:3000000) found in cache
+[11803730 us] CACHE: List 1 [(6000:3000000), (3000:1500000), (400:200000), (7000:3500000)] | List 2 [(100:50000), (4000:2000000), (9000:4500000), (2000:1000000)]
+[11803730 us] SCHEDULER: User mode for process P1
+[11818730 us] ... worked for 15000 us in user mode (completed)
+[11818730 us] SCHEDULER: Process P1 invoked read() for sector 4000000
+[11819730 us] ... worked for 1000 us in system call, request buffer cache
+[11819730 us] CACHE: Buffer for sector 4000000 not found in cache
+[11819730 us] CACHE: Get free buffer
+[11819730 us] CACHE: Buffer (7000:3500000) removed from cache
+[11819730 us] CACHE: List 1 [(6000:3000000), (3000:1500000), (400:200000)] | List 2 [(100:50000), (4000:2000000), (9000:4500000), (2000:1000000)]
+[11819730 us] DRIVER: Buffer (8000:4000000) scheduled for I/O (READ), queue: [-:R(200:100000), -:R(8000:4000000)]
+[11819730 us] SCHEDULER: Block process P1
+[11819730 us] SCHEDULER: Scheduler has nothing to do for 223620 us
+[12043350 us] DRIVER: Interrupt from disk, processor was idle
+[12043350 us] DRIVER: Completed I/O (READ) for buffer (9600:4800000)
+[12043350 us] CACHE: Buffer (9600:4800000) added to cache
+[12043350 us] CACHE: List 1 [(9600:4800000), (6000:3000000), (3000:1500000), (400:200000)] | List 2 [(100:50000), (4000:2000000), (9000:4500000), (2000:1000000)]
+[12043350 us] SCHEDULER: Wake up process P4
+[12043400 us] ... worked for 50 us in disk interrupt handler
+[12043400 us] DRIVER: Device strategy LOOK chose buffer (200:100000) (no requests for current direction, fastest move is to the first request in queue, new direction: increasing)
+[12043400 us] DRIVER: Move from track 9600 to track 200 (move through the first track), seek 110000 us, rotation delay 30000 us, sector access 120 us
+[12043400 us] DRIVER: Next interrupt from disk will be at 12183520 us
+[12043400 us] SCHEDULER: Switch context to process P4
+[12043400 us] SCHEDULER: Process P4 continues system call, request buffer cache
+[12043400 us] CACHE: Buffer (9600:4800000) found in cache
+[12043400 us] SCHEDULER: Process P4 modified buffer (9600:4800000)
+[12043400 us] CACHE: List 1 [(9600:4800000), (6000:3000000), (3000:1500000), (400:200000)] | List 2 [(100:50000), (4000:2000000), (9000:4500000), (2000:1000000)]
+[12043400 us] SCHEDULER: Process P4 invoked read() for sector 2000500
+[12044400 us] ... worked for 1000 us in system call, request buffer cache
+[12044400 us] CACHE: Buffer for sector 2000500 not found in cache
+[12044400 us] CACHE: Get free buffer
+[12044400 us] CACHE: Buffer (400:200000) removed from cache
+[12044400 us] CACHE: List 1 [(9600:4800000), (6000:3000000), (3000:1500000)] | List 2 [(100:50000), (4000:2000000), (9000:4500000), (2000:1000000)]
+[12044400 us] DRIVER: Buffer (4001:2000500) scheduled for I/O (READ), queue: [-:R(4001:2000500), -:R(8000:4000000)]
+[12044400 us] SCHEDULER: Block process P4
+[12044400 us] SCHEDULER: Scheduler has nothing to do for 139120 us
+[12183520 us] DRIVER: Interrupt from disk, processor was idle
+[12183520 us] DRIVER: Completed I/O (READ) for buffer (200:100000)
+[12183520 us] CACHE: Buffer (200:100000) added to cache
+[12183520 us] CACHE: List 1 [(200:100000), (9600:4800000), (6000:3000000), (3000:1500000)] | List 2 [(100:50000), (4000:2000000), (9000:4500000), (2000:1000000)]
+[12183520 us] SCHEDULER: Wake up process P3
+[12183570 us] ... worked for 50 us in disk interrupt handler
+[12183570 us] DRIVER: Device strategy LOOK chose buffer (4001:2000500) (next buffer for current direction (increasing sectors))
+[12183570 us] DRIVER: Move from track 200 to track 4001 (direct move), seek 1900500 us, rotation delay 30000 us, sector access 120 us
+[12183570 us] DRIVER: Next interrupt from disk will be at 14114190 us
+[12183570 us] SCHEDULER: Switch context to process P3
+[12183570 us] SCHEDULER: Process P3 continues system call, request buffer cache
+[12183570 us] CACHE: Buffer (200:100000) found in cache
+[12183570 us] CACHE: List 1 [(200:100000), (9600:4800000), (6000:3000000), (3000:1500000)] | List 2 [(100:50000), (4000:2000000), (9000:4500000), (2000:1000000)]
+[12183570 us] SCHEDULER: User mode for process P3
+[12198570 us] ... worked for 15000 us in user mode (completed)
+[12198570 us] SCHEDULER: Process P3 exited
+[12198570 us] SCHEDULER: Scheduler has nothing to do for 1915620 us
+[14114190 us] DRIVER: Interrupt from disk, processor was idle
+[14114190 us] DRIVER: Completed I/O (READ) for buffer (4001:2000500)
+[14114190 us] CACHE: Buffer (4001:2000500) added to cache
+[14114190 us] CACHE: List 1 [(4001:2000500), (200:100000), (9600:4800000), (6000:3000000), (3000:1500000)] | List 2 [(100:50000), (4000:2000000), (9000:4500000), (2000:1000000)]
+[14114190 us] SCHEDULER: Wake up process P4
+[14114240 us] ... worked for 50 us in disk interrupt handler
+[14114240 us] DRIVER: Device strategy LOOK chose buffer (8000:4000000) (next buffer for current direction (increasing sectors))
+[14114240 us] DRIVER: Move from track 4001 to track 8000 (move through the last track), seek 1009500 us, rotation delay 30000 us, sector access 120 us
+[14114240 us] DRIVER: Next interrupt from disk will be at 15153860 us
+[14114240 us] SCHEDULER: Switch context to process P4
+[14114240 us] SCHEDULER: Process P4 continues system call, request buffer cache
+[14114240 us] CACHE: Buffer (4001:2000500) found in cache
+[14114240 us] CACHE: List 1 [(4001:2000500), (200:100000), (9600:4800000), (6000:3000000), (3000:1500000)] | List 2 [(100:50000), (4000:2000000), (9000:4500000), (2000:1000000)]
+[14114240 us] SCHEDULER: User mode for process P4
+[14129240 us] ... worked for 15000 us in user mode (completed)
+[14129240 us] SCHEDULER: Process P4 invoked read() for sector 3500000
+[14130240 us] ... worked for 1000 us in system call, request buffer cache
+[14130240 us] CACHE: Buffer for sector 3500000 not found in cache
+[14130240 us] CACHE: Get free buffer
+[14130240 us] CACHE: Buffer (3000:1500000) removed from cache
+[14130240 us] CACHE: List 1 [(4001:2000500), (200:100000), (9600:4800000), (6000:3000000)] | List 2 [(100:50000), (4000:2000000), (9000:4500000), (2000:1000000)]
+[14130240 us] SCHEDULER: This buffer was modified, will write it
+[14130240 us] DRIVER: Buffer (3000:1500000) scheduled for I/O (WRITE), queue: [-:W(3000:1500000)]
+[14130240 us] SCHEDULER: Block process P4
+[14130240 us] SCHEDULER: Scheduler has nothing to do for 1023620 us
+[15153860 us] DRIVER: Interrupt from disk, processor was idle
+[15153860 us] DRIVER: Completed I/O (READ) for buffer (8000:4000000)
+[15153860 us] CACHE: Buffer (8000:4000000) added to cache
+[15153860 us] CACHE: List 1 [(8000:4000000), (4001:2000500), (200:100000), (9600:4800000), (6000:3000000)] | List 2 [(100:50000), (4000:2000000), (9000:4500000), (2000:1000000)]
+[15153860 us] SCHEDULER: Wake up process P1
+[15153910 us] ... worked for 50 us in disk interrupt handler
+[15153910 us] DRIVER: Device strategy LOOK chose buffer (3000:1500000) (no requests for current direction, fastest move is to the last request in queue, new direction: decreasing)
+[15153910 us] DRIVER: Move from track 8000 to track 3000 (move through the first track), seek 1510000 us, rotation delay 30000 us, sector access 120 us
+[15153910 us] DRIVER: Next interrupt from disk will be at 16694030 us
+[15153910 us] SCHEDULER: Switch context to process P1
+[15153910 us] SCHEDULER: Process P1 continues system call, request buffer cache
+[15153910 us] CACHE: Buffer (8000:4000000) found in cache
+[15153910 us] CACHE: List 1 [(8000:4000000), (4001:2000500), (200:100000), (9600:4800000), (6000:3000000)] | List 2 [(100:50000), (4000:2000000), (9000:4500000), (2000:1000000)]
+[15153910 us] SCHEDULER: User mode for process P1
+[15168910 us] ... worked for 15000 us in user mode (completed)
+[15168910 us] SCHEDULER: Process P1 exited
+[15168910 us] SCHEDULER: Scheduler has nothing to do for 1525120 us
+[16694030 us] DRIVER: Interrupt from disk, processor was idle
+[16694030 us] DRIVER: Completed I/O (WRITE) for buffer (3000:1500000)
+[16694030 us] DRIVER: Buffer (7000:3500000) scheduled for I/O (READ), queue: [-:R(7000:3500000)]
+[16694080 us] ... worked for 50 us in disk interrupt handler
+[16694080 us] DRIVER: Device strategy LOOK chose buffer (7000:3500000) (no requests for current direction, fastest move is to the last request in queue, new direction: decreasing)
+[16694080 us] DRIVER: Move from track 3000 to track 7000 (move through the last track), seek 1509500 us, rotation delay 30000 us, sector access 120 us
+[16694080 us] DRIVER: Next interrupt from disk will be at 18233700 us
+[16694080 us] SCHEDULER: Scheduler has nothing to do for 1539620 us
+[18233700 us] DRIVER: Interrupt from disk, processor was idle
+[18233700 us] DRIVER: Completed I/O (READ) for buffer (7000:3500000)
+[18233700 us] CACHE: Buffer (7000:3500000) added to cache
+[18233700 us] CACHE: List 1 [(7000:3500000), (8000:4000000), (4001:2000500), (200:100000), (9600:4800000), (6000:3000000)] | List 2 [(100:50000), (4000:2000000), (9000:4500000), (2000:1000000)]
+[18233700 us] SCHEDULER: Wake up process P4
+[18233750 us] ... worked for 50 us in disk interrupt handler
+[18233750 us] SCHEDULER: Switch context to process P4
+[18233750 us] SCHEDULER: Process P4 continues system call, request buffer cache
+[18233750 us] CACHE: Buffer (7000:3500000) found in cache
+[18233750 us] CACHE: List 1 [(7000:3500000), (8000:4000000), (4001:2000500), (200:100000), (9600:4800000), (6000:3000000)] | List 2 [(100:50000), (4000:2000000), (9000:4500000), (2000:1000000)]
+[18233750 us] SCHEDULER: User mode for process P4
+[18248750 us] ... worked for 15000 us in user mode (completed)
+[18248750 us] SCHEDULER: Process P4 invoked read() for sector 200000
+[18249750 us] ... worked for 1000 us in system call, request buffer cache
+[18249750 us] CACHE: Buffer for sector 200000 not found in cache
+[18249750 us] CACHE: Get free buffer
+[18249750 us] CACHE: Buffer (6000:3000000) removed from cache
+[18249750 us] CACHE: List 1 [(7000:3500000), (8000:4000000), (4001:2000500), (200:100000), (9600:4800000)] | List 2 [(100:50000), (4000:2000000), (9000:4500000), (2000:1000000)]
+[18249750 us] DRIVER: Buffer (400:200000) scheduled for I/O (READ), queue: [-:R(400:200000)]
+[18249750 us] DRIVER: Device strategy LOOK chose buffer (400:200000) (next buffer for current direction (decreasing sectors))
+[18249750 us] DRIVER: Move from track 7000 to track 400 (move through the first track), seek 210000 us, rotation delay 30000 us, sector access 120 us
+[18249750 us] DRIVER: Next interrupt from disk will be at 18489870 us
+[18249750 us] SCHEDULER: Block process P4
+[18249750 us] SCHEDULER: Scheduler has nothing to do for 240120 us
+[18489870 us] DRIVER: Interrupt from disk, processor was idle
+[18489870 us] DRIVER: Completed I/O (READ) for buffer (400:200000)
+[18489870 us] CACHE: Buffer (400:200000) added to cache
+[18489870 us] CACHE: List 1 [(400:200000), (7000:3500000), (8000:4000000), (4001:2000500), (200:100000), (9600:4800000)] | List 2 [(100:50000), (4000:2000000), (9000:4500000), (2000:1000000)]
+[18489870 us] SCHEDULER: Wake up process P4
+[18489920 us] ... worked for 50 us in disk interrupt handler
+[18489920 us] SCHEDULER: Switch context to process P4
+[18489920 us] SCHEDULER: Process P4 continues system call, request buffer cache
+[18489920 us] CACHE: Buffer (400:200000) found in cache
+[18489920 us] CACHE: List 1 [(400:200000), (7000:3500000), (8000:4000000), (4001:2000500), (200:100000), (9600:4800000)] | List 2 [(100:50000), (4000:2000000), (9000:4500000), (2000:1000000)]
+[18489920 us] SCHEDULER: User mode for process P4
+[18504920 us] ... worked for 15000 us in user mode (completed)
+[18504920 us] SCHEDULER: Process P4 invoked read() for sector 1500000
+[18505920 us] ... worked for 1000 us in system call, request buffer cache
+[18505920 us] CACHE: Buffer for sector 1500000 not found in cache
+[18505920 us] CACHE: Get free buffer
+[18505920 us] CACHE: Buffer (9600:4800000) removed from cache
+[18505920 us] CACHE: List 1 [(400:200000), (7000:3500000), (8000:4000000), (4001:2000500), (200:100000)] | List 2 [(100:50000), (4000:2000000), (9000:4500000), (2000:1000000)]
+[18505920 us] SCHEDULER: This buffer was modified, will write it
+[18505920 us] DRIVER: Buffer (9600:4800000) scheduled for I/O (WRITE), queue: [-:W(9600:4800000)]
+[18505920 us] DRIVER: Device strategy LOOK chose buffer (9600:4800000) (no requests for current direction, fastest move is to the last request in queue, new direction: decreasing)
+[18505920 us] DRIVER: Move from track 400 to track 9600 (move through the last track), seek 209500 us, rotation delay 30000 us, sector access 120 us
+[18505920 us] DRIVER: Next interrupt from disk will be at 18745540 us
+[18505920 us] SCHEDULER: Block process P4
+[18505920 us] SCHEDULER: Scheduler has nothing to do for 239620 us
+[18745540 us] DRIVER: Interrupt from disk, processor was idle
+[18745540 us] DRIVER: Completed I/O (WRITE) for buffer (9600:4800000)
+[18745540 us] DRIVER: Buffer (3000:1500000) scheduled for I/O (READ), queue: [-:R(3000:1500000)]
+[18745590 us] ... worked for 50 us in disk interrupt handler
+[18745590 us] DRIVER: Device strategy LOOK chose buffer (3000:1500000) (next buffer for current direction (decreasing sectors))
+[18745590 us] DRIVER: Move from track 9600 to track 3000 (move through the first track), seek 1510000 us, rotation delay 30000 us, sector access 120 us
+[18745590 us] DRIVER: Next interrupt from disk will be at 20285710 us
+[18745590 us] SCHEDULER: Scheduler has nothing to do for 1540120 us
+[20285710 us] DRIVER: Interrupt from disk, processor was idle
+[20285710 us] DRIVER: Completed I/O (READ) for buffer (3000:1500000)
+[20285710 us] CACHE: Buffer (3000:1500000) added to cache
+[20285710 us] CACHE: List 1 [(3000:1500000), (400:200000), (7000:3500000), (8000:4000000), (4001:2000500), (200:100000)] | List 2 [(100:50000), (4000:2000000), (9000:4500000), (2000:1000000)]
+[20285710 us] SCHEDULER: Wake up process P4
+[20285760 us] ... worked for 50 us in disk interrupt handler
+[20285760 us] SCHEDULER: Switch context to process P4
+[20285760 us] SCHEDULER: Process P4 continues system call, request buffer cache
+[20285760 us] CACHE: Buffer (3000:1500000) found in cache
+[20285760 us] CACHE: List 1 [(3000:1500000), (400:200000), (7000:3500000), (8000:4000000), (4001:2000500), (200:100000)] | List 2 [(100:50000), (4000:2000000), (9000:4500000), (2000:1000000)]
+[20285760 us] SCHEDULER: User mode for process P4
+[20300760 us] ... worked for 15000 us in user mode (completed)
+[20300760 us] SCHEDULER: Process P4 exited
+[20300760 us] SCHEDULER: All processes completed
+[20300760 us] SCHEDULER: Flushing buffer cache
+[20300760 us] CACHE: Buffer (200:100000) removed from cache
+[20300760 us] CACHE: Buffer (4001:2000500) removed from cache
+[20300760 us] CACHE: Buffer (8000:4000000) removed from cache
+[20300760 us] CACHE: Buffer (7000:3500000) removed from cache
+[20300760 us] CACHE: Buffer (400:200000) removed from cache
+[20300760 us] CACHE: Buffer (3000:1500000) removed from cache
+[20300760 us] CACHE: Buffer (2000:1000000) removed from cache
+[20300760 us] CACHE: Buffer (9000:4500000) removed from cache
+[20300760 us] CACHE: Buffer (4000:2000000) removed from cache
+[20300760 us] CACHE: Buffer (100:50000) removed from cache
+[20300760 us] DRIVER: Buffer (2000:1000000) scheduled for I/O (WRITE), queue: [-:W(2000:1000000)]
+[20300760 us] DRIVER: Buffer (9000:4500000) scheduled for I/O (WRITE), queue: [-:W(2000:1000000), -:W(9000:4500000)]
+[20300760 us] DRIVER: Buffer (4000:2000000) scheduled for I/O (WRITE), queue: [-:W(2000:1000000), -:W(4000:2000000), -:W(9000:4500000)]
+[20300760 us] DRIVER: Device strategy LOOK chose buffer (2000:1000000) (next buffer for current direction (decreasing sectors))
+[20300760 us] DRIVER: Move from track 3000 to track 2000 (direct move), seek 500000 us, rotation delay 30000 us, sector access 120 us
+[20300760 us] DRIVER: Next interrupt from disk will be at 20830880 us
+[20300760 us] SCHEDULER: Scheduler has nothing to do for 530120 us
+[20830880 us] DRIVER: Interrupt from disk, processor was idle
+[20830880 us] DRIVER: Completed I/O (WRITE) for buffer (2000:1000000)
+[20830930 us] ... worked for 50 us in disk interrupt handler
+[20830930 us] DRIVER: Device strategy LOOK chose buffer (9000:4500000) (no requests for current direction, fastest move is to the last request in queue, new direction: decreasing)
+[20830930 us] DRIVER: Move from track 2000 to track 9000 (move through the last track), seek 509500 us, rotation delay 30000 us, sector access 120 us
+[20830930 us] DRIVER: Next interrupt from disk will be at 21370550 us
+[20830930 us] SCHEDULER: Scheduler has nothing to do for 539620 us
+[21370550 us] DRIVER: Interrupt from disk, processor was idle
+[21370550 us] DRIVER: Completed I/O (WRITE) for buffer (9000:4500000)
+[21370600 us] ... worked for 50 us in disk interrupt handler
+[21370600 us] DRIVER: Device strategy LOOK chose buffer (4000:2000000) (next buffer for current direction (decreasing sectors))
+[21370600 us] DRIVER: Move from track 9000 to track 4000 (move through the first track), seek 2010000 us, rotation delay 30000 us, sector access 120 us
+[21370600 us] DRIVER: Next interrupt from disk will be at 23410720 us
+[21370600 us] SCHEDULER: Scheduler has nothing to do for 2040120 us
+[23410720 us] DRIVER: Interrupt from disk, processor was idle
+[23410720 us] DRIVER: Completed I/O (WRITE) for buffer (4000:2000000)
+[23410770 us] ... worked for 50 us in disk interrupt handler
+[23410770 us] SCHEDULER: Scheduler has nothing to do, exit
+
+LOOK: total time 23410770 us, total seek time 22427500 us
+
+====================================================================================================
+Buffer cache LRU (right segment max 4)
+Device strategy FLOOK
+
+Process P1: [('R', 100000), ('W', 2500000), ('R', 100000), ('R', 4000000), ('W', 100250), ('R', 2500000), ('R', 3000000), ('R', 4000000)]
+Process P2: [('R', 1000000), ('R', 3000000), ('W', 1000000), ('R', 4500000), ('R', 1000000), ('W', 2000000), ('R', 3500000), ('R', 50000)]
+Process P3: [('W', 4500000), ('R', 50000), ('R', 1000500), ('R', 4500000), ('R', 2000000), ('R', 50000), ('W', 1500000), ('R', 100000)]
+Process P4: [('R', 2000500), ('R', 4800000), ('R', 200000), ('W', 4800000), ('R', 2000500), ('R', 3500000), ('R', 200000), ('R', 1500000)]
+
+Settings (us): buffers 10, tracks 10000, sectors per track 500
+    syscall read 1000, syscall write 1000, disk interrupt 50, quantum 20000
+    before writing 15000, after reading 15000, track seek 500, rewind seek 10000
+    rotation delay 30000, sector access 120
+
+[       0 us] SCHEDULER: Switch context to process P1
+[       0 us] SCHEDULER: Process P1 invoked read() for sector 100000
+[    1000 us] ... worked for 1000 us in system call, request buffer cache
+[    1000 us] CACHE: Buffer for sector 100000 not found in cache
+[    1000 us] CACHE: Get free buffer
+[    1000 us] DRIVER: Buffer (200:100000) scheduled for I/O (READ), queue: current [], new [-:R(200:100000)]
+[    1000 us] DRIVER: Device strategy FLOOK chose buffer (200:100000) (current queue is empty, queues were swapped; next buffer from current track in direction of increasing sectors)
+[    1000 us] DRIVER: Move from track 0 to track 200 (direct move), seek 100000 us, rotation delay 30000 us, sector access 120 us
+[    1000 us] DRIVER: Next interrupt from disk will be at 131120 us
+[    1000 us] SCHEDULER: Block process P1
+[    1000 us] SCHEDULER: Switch context to process P2
+[    1000 us] SCHEDULER: Process P2 invoked read() for sector 1000000
+[    2000 us] ... worked for 1000 us in system call, request buffer cache
+[    2000 us] CACHE: Buffer for sector 1000000 not found in cache
+[    2000 us] CACHE: Get free buffer
+[    2000 us] DRIVER: Buffer (2000:1000000) scheduled for I/O (READ), queue: current [], new [-:R(2000:1000000)]
+[    2000 us] SCHEDULER: Block process P2
+[    2000 us] SCHEDULER: Switch context to process P3
+[    2000 us] SCHEDULER: User mode for process P3
+[   17000 us] ... worked for 15000 us in user mode (completed)
+[   17000 us] SCHEDULER: Process P3 invoked write() for sector 4500000
+[   18000 us] ... worked for 1000 us in system call, request buffer cache
+[   18000 us] CACHE: Buffer for sector 4500000 not found in cache
+[   18000 us] CACHE: Get free buffer
+[   18000 us] DRIVER: Buffer (9000:4500000) scheduled for I/O (READ), queue: current [], new [-:R(2000:1000000), -:R(9000:4500000)]
+[   18000 us] SCHEDULER: Block process P3
+[   18000 us] SCHEDULER: Switch context to process P4
+[   18000 us] SCHEDULER: Process P4 invoked read() for sector 2000500
+[   19000 us] ... worked for 1000 us in system call, request buffer cache
+[   19000 us] CACHE: Buffer for sector 2000500 not found in cache
+[   19000 us] CACHE: Get free buffer
+[   19000 us] DRIVER: Buffer (4001:2000500) scheduled for I/O (READ), queue: current [], new [-:R(2000:1000000), -:R(9000:4500000), -:R(4001:2000500)]
+[   19000 us] SCHEDULER: Block process P4
+[   19000 us] SCHEDULER: Scheduler has nothing to do for 112120 us
+[  131120 us] DRIVER: Interrupt from disk, processor was idle
+[  131120 us] DRIVER: Completed I/O (READ) for buffer (200:100000)
+[  131120 us] CACHE: Buffer (200:100000) added to cache
+[  131120 us] CACHE: List 1 [(200:100000)] | List 2 []
+[  131120 us] SCHEDULER: Wake up process P1
+[  131170 us] ... worked for 50 us in disk interrupt handler
+[  131170 us] DRIVER: Device strategy FLOOK chose buffer (2000:1000000) (current queue is empty, queues were swapped; next buffer from current track in direction of increasing sectors)
+[  131170 us] DRIVER: Move from track 200 to track 2000 (direct move), seek 900000 us, rotation delay 30000 us, sector access 120 us
+[  131170 us] DRIVER: Next interrupt from disk will be at 1061290 us
+[  131170 us] SCHEDULER: Switch context to process P1
+[  131170 us] SCHEDULER: Process P1 continues system call, request buffer cache
+[  131170 us] CACHE: Buffer (200:100000) found in cache
+[  131170 us] CACHE: List 1 [(200:100000)] | List 2 []
+[  131170 us] SCHEDULER: User mode for process P1
+[  146170 us] ... worked for 15000 us in user mode (completed)
+[  146170 us] SCHEDULER: User mode for process P1
+[  151170 us] ... worked for 5000 us in user mode
+[  151170 us] SCHEDULER: Quantum of process P1 is over, move it to the end of RunQ
+[  151170 us] SCHEDULER: Switch context to process P1
+[  161170 us] ... worked for 10000 us in user mode (completed)
+[  161170 us] SCHEDULER: Process P1 invoked write() for sector 2500000
+[  162170 us] ... worked for 1000 us in system call, request buffer cache
+[  162170 us] CACHE: Buffer for sector 2500000 not found in cache
+[  162170 us] CACHE: Get free buffer
+[  162170 us] DRIVER: Buffer (5000:2500000) scheduled for I/O (READ), queue: current [-:R(4001:2000500), -:R(9000:4500000)], new [-:R(5000:2500000)]
+[  162170 us] SCHEDULER: Block process P1
+[  162170 us] SCHEDULER: Scheduler has nothing to do for 899120 us
+[ 1061290 us] DRIVER: Interrupt from disk, processor was idle
+[ 1061290 us] DRIVER: Completed I/O (READ) for buffer (2000:1000000)
+[ 1061290 us] CACHE: Buffer (2000:1000000) added to cache
+[ 1061290 us] CACHE: List 1 [(2000:1000000), (200:100000)] | List 2 []
+[ 1061290 us] SCHEDULER: Wake up process P2
+[ 1061340 us] ... worked for 50 us in disk interrupt handler
+[ 1061340 us] DRIVER: Device strategy FLOOK chose buffer (4001:2000500) (next buffer from current track in direction of increasing sectors)
+[ 1061340 us] DRIVER: Move from track 2000 to track 4001 (direct move), seek 1000500 us, rotation delay 30000 us, sector access 120 us
+[ 1061340 us] DRIVER: Next interrupt from disk will be at 2091960 us
+[ 1061340 us] SCHEDULER: Switch context to process P2
+[ 1061340 us] SCHEDULER: Process P2 continues system call, request buffer cache
+[ 1061340 us] CACHE: Buffer (2000:1000000) found in cache
+[ 1061340 us] CACHE: List 1 [(2000:1000000), (200:100000)] | List 2 []
+[ 1061340 us] SCHEDULER: User mode for process P2
+[ 1076340 us] ... worked for 15000 us in user mode (completed)
+[ 1076340 us] SCHEDULER: Process P2 invoked read() for sector 3000000
+[ 1077340 us] ... worked for 1000 us in system call, request buffer cache
+[ 1077340 us] CACHE: Buffer for sector 3000000 not found in cache
+[ 1077340 us] CACHE: Get free buffer
+[ 1077340 us] DRIVER: Buffer (6000:3000000) scheduled for I/O (READ), queue: current [-:R(9000:4500000)], new [-:R(5000:2500000), -:R(6000:3000000)]
+[ 1077340 us] SCHEDULER: Block process P2
+[ 1077340 us] SCHEDULER: Scheduler has nothing to do for 1014620 us
+[ 2091960 us] DRIVER: Interrupt from disk, processor was idle
+[ 2091960 us] DRIVER: Completed I/O (READ) for buffer (4001:2000500)
+[ 2091960 us] CACHE: Buffer (4001:2000500) added to cache
+[ 2091960 us] CACHE: List 1 [(4001:2000500), (2000:1000000), (200:100000)] | List 2 []
+[ 2091960 us] SCHEDULER: Wake up process P4
+[ 2092010 us] ... worked for 50 us in disk interrupt handler
+[ 2092010 us] DRIVER: Device strategy FLOOK chose buffer (9000:4500000) (next buffer from current track in direction of increasing sectors)
+[ 2092010 us] DRIVER: Move from track 4001 to track 9000 (move through the last track), seek 509500 us, rotation delay 30000 us, sector access 120 us
+[ 2092010 us] DRIVER: Next interrupt from disk will be at 2631630 us
+[ 2092010 us] SCHEDULER: Switch context to process P4
+[ 2092010 us] SCHEDULER: Process P4 continues system call, request buffer cache
+[ 2092010 us] CACHE: Buffer (4001:2000500) found in cache
+[ 2092010 us] CACHE: List 1 [(4001:2000500), (2000:1000000), (200:100000)] | List 2 []
+[ 2092010 us] SCHEDULER: User mode for process P4
+[ 2107010 us] ... worked for 15000 us in user mode (completed)
+[ 2107010 us] SCHEDULER: Process P4 invoked read() for sector 4800000
+[ 2108010 us] ... worked for 1000 us in system call, request buffer cache
+[ 2108010 us] CACHE: Buffer for sector 4800000 not found in cache
+[ 2108010 us] CACHE: Get free buffer
+[ 2108010 us] DRIVER: Buffer (9600:4800000) scheduled for I/O (READ), queue: current [], new [-:R(5000:2500000), -:R(6000:3000000), -:R(9600:4800000)]
+[ 2108010 us] SCHEDULER: Block process P4
+[ 2108010 us] SCHEDULER: Scheduler has nothing to do for 523620 us
+[ 2631630 us] DRIVER: Interrupt from disk, processor was idle
+[ 2631630 us] DRIVER: Completed I/O (READ) for buffer (9000:4500000)
+[ 2631630 us] CACHE: Buffer (9000:4500000) added to cache
+[ 2631630 us] CACHE: List 1 [(9000:4500000), (4001:2000500), (2000:1000000), (200:100000)] | List 2 []
+[ 2631630 us] SCHEDULER: Wake up process P3
+[ 2631680 us] ... worked for 50 us in disk interrupt handler
+[ 2631680 us] DRIVER: Device strategy FLOOK chose buffer (9600:4800000) (current queue is empty, queues were swapped; next buffer from current track in direction of increasing sectors)
+[ 2631680 us] DRIVER: Move from track 9000 to track 9600 (move through the last track), seek 209500 us, rotation delay 30000 us, sector access 120 us
+[ 2631680 us] DRIVER: Next interrupt from disk will be at 2871300 us
+[ 2631680 us] SCHEDULER: Switch context to process P3
+[ 2631680 us] SCHEDULER: Process P3 continues system call, request buffer cache
+[ 2631680 us] CACHE: Buffer (9000:4500000) found in cache
+[ 2631680 us] SCHEDULER: Process P3 modified buffer (9000:4500000)
+[ 2631680 us] CACHE: List 1 [(9000:4500000), (4001:2000500), (2000:1000000), (200:100000)] | List 2 []
+[ 2631680 us] SCHEDULER: Process P3 invoked read() for sector 50000
+[ 2632680 us] ... worked for 1000 us in system call, request buffer cache
+[ 2632680 us] CACHE: Buffer for sector 50000 not found in cache
+[ 2632680 us] CACHE: Get free buffer
+[ 2632680 us] DRIVER: Buffer (100:50000) scheduled for I/O (READ), queue: current [-:R(5000:2500000), -:R(6000:3000000)], new [-:R(100:50000)]
+[ 2632680 us] SCHEDULER: Block process P3
+[ 2632680 us] SCHEDULER: Scheduler has nothing to do for 238620 us
+[ 2871300 us] DRIVER: Interrupt from disk, processor was idle
+[ 2871300 us] DRIVER: Completed I/O (READ) for buffer (9600:4800000)
+[ 2871300 us] CACHE: Buffer (9600:4800000) added to cache
+[ 2871300 us] CACHE: List 1 [(9600:4800000), (9000:4500000), (4001:2000500), (2000:1000000), (200:100000)] | List 2 []
+[ 2871300 us] SCHEDULER: Wake up process P4
+[ 2871350 us] ... worked for 50 us in disk interrupt handler
+[ 2871350 us] DRIVER: Device strategy FLOOK chose buffer (5000:2500000) (no requests from current track, first buffer in queue (fastest move))
+[ 2871350 us] DRIVER: Move from track 9600 to track 5000 (direct move), seek 2300000 us, rotation delay 30000 us, sector access 120 us
+[ 2871350 us] DRIVER: Next interrupt from disk will be at 5201470 us
+[ 2871350 us] SCHEDULER: Switch context to process P4
+[ 2871350 us] SCHEDULER: Process P4 continues system call, request buffer cache
+[ 2871350 us] CACHE: Buffer (9600:4800000) found in cache
+[ 2871350 us] CACHE: List 1 [(9600:4800000), (9000:4500000), (4001:2000500), (2000:1000000), (200:100000)] | List 2 []
+[ 2871350 us] SCHEDULER: User mode for process P4
+[ 2886350 us] ... worked for 15000 us in user mode (completed)
+[ 2886350 us] SCHEDULER: Process P4 invoked read() for sector 200000
+[ 2887350 us] ... worked for 1000 us in system call, request buffer cache
+[ 2887350 us] CACHE: Buffer for sector 200000 not found in cache
+[ 2887350 us] CACHE: Get free buffer
+[ 2887350 us] DRIVER: Buffer (400:200000) scheduled for I/O (READ), queue: current [-:R(6000:3000000)], new [-:R(100:50000), -:R(400:200000)]
+[ 2887350 us] SCHEDULER: Block process P4
+[ 2887350 us] SCHEDULER: Scheduler has nothing to do for 2314120 us
+[ 5201470 us] DRIVER: Interrupt from disk, processor was idle
+[ 5201470 us] DRIVER: Completed I/O (READ) for buffer (5000:2500000)
+[ 5201470 us] CACHE: Buffer (5000:2500000) added to cache
+[ 5201470 us] CACHE: List 1 [(5000:2500000), (9600:4800000), (9000:4500000), (4001:2000500), (2000:1000000), (200:100000)] | List 2 []
+[ 5201470 us] SCHEDULER: Wake up process P1
+[ 5201520 us] ... worked for 50 us in disk interrupt handler
+[ 5201520 us] DRIVER: Device strategy FLOOK chose buffer (6000:3000000) (next buffer from current track in direction of increasing sectors)
+[ 5201520 us] DRIVER: Move from track 5000 to track 6000 (direct move), seek 500000 us, rotation delay 30000 us, sector access 120 us
+[ 5201520 us] DRIVER: Next interrupt from disk will be at 5731640 us
+[ 5201520 us] SCHEDULER: Switch context to process P1
+[ 5201520 us] SCHEDULER: Process P1 continues system call, request buffer cache
+[ 5201520 us] CACHE: Buffer (5000:2500000) found in cache
+[ 5201520 us] SCHEDULER: Process P1 modified buffer (5000:2500000)
+[ 5201520 us] CACHE: List 1 [(5000:2500000), (9600:4800000), (9000:4500000), (4001:2000500), (2000:1000000), (200:100000)] | List 2 []
+[ 5201520 us] SCHEDULER: Process P1 invoked read() for sector 100000
+[ 5202520 us] ... worked for 1000 us in system call, request buffer cache
+[ 5202520 us] CACHE: Buffer (200:100000) found in cache
+[ 5202520 us] CACHE: List 1 [(5000:2500000), (9600:4800000), (9000:4500000), (4001:2000500), (2000:1000000)] | List 2 [(200:100000)]
+[ 5202520 us] SCHEDULER: User mode for process P1
+[ 5217520 us] ... worked for 15000 us in user mode (completed)
+[ 5217520 us] SCHEDULER: Process P1 invoked read() for sector 4000000
+[ 5218520 us] ... worked for 1000 us in system call, request buffer cache
+[ 5218520 us] CACHE: Buffer for sector 4000000 not found in cache
+[ 5218520 us] CACHE: Get free buffer
+[ 5218520 us] DRIVER: Buffer (8000:4000000) scheduled for I/O (READ), queue: current [], new [-:R(100:50000), -:R(400:200000), -:R(8000:4000000)]
+[ 5218520 us] SCHEDULER: Block process P1
+[ 5218520 us] SCHEDULER: Scheduler has nothing to do for 513120 us
+[ 5731640 us] DRIVER: Interrupt from disk, processor was idle
+[ 5731640 us] DRIVER: Completed I/O (READ) for buffer (6000:3000000)
+[ 5731640 us] CACHE: Buffer (6000:3000000) added to cache
+[ 5731640 us] CACHE: List 1 [(6000:3000000), (5000:2500000), (9600:4800000), (9000:4500000), (4001:2000500), (2000:1000000)] | List 2 [(200:100000)]
+[ 5731640 us] SCHEDULER: Wake up process P2
+[ 5731690 us] ... worked for 50 us in disk interrupt handler
+[ 5731690 us] DRIVER: Device strategy FLOOK chose buffer (8000:4000000) (current queue is empty, queues were swapped; next buffer from current track in direction of increasing sectors)
+[ 5731690 us] DRIVER: Move from track 6000 to track 8000 (direct move), seek 1000000 us, rotation delay 30000 us, sector access 120 us
+[ 5731690 us] DRIVER: Next interrupt from disk will be at 6761810 us
+[ 5731690 us] SCHEDULER: Switch context to process P2
+[ 5731690 us] SCHEDULER: Process P2 continues system call, request buffer cache
+[ 5731690 us] CACHE: Buffer (6000:3000000) found in cache
+[ 5731690 us] CACHE: List 1 [(6000:3000000), (5000:2500000), (9600:4800000), (9000:4500000), (4001:2000500), (2000:1000000)] | List 2 [(200:100000)]
+[ 5731690 us] SCHEDULER: User mode for process P2
+[ 5746690 us] ... worked for 15000 us in user mode (completed)
+[ 5746690 us] SCHEDULER: User mode for process P2
+[ 5751690 us] ... worked for 5000 us in user mode
+[ 5751690 us] SCHEDULER: Quantum of process P2 is over, move it to the end of RunQ
+[ 5751690 us] SCHEDULER: Switch context to process P2
+[ 5761690 us] ... worked for 10000 us in user mode (completed)
+[ 5761690 us] SCHEDULER: Process P2 invoked write() for sector 1000000
+[ 5762690 us] ... worked for 1000 us in system call, request buffer cache
+[ 5762690 us] CACHE: Buffer (2000:1000000) found in cache
+[ 5762690 us] SCHEDULER: Process P2 modified buffer (2000:1000000)
+[ 5762690 us] CACHE: List 1 [(6000:3000000), (5000:2500000), (9600:4800000), (9000:4500000), (4001:2000500)] | List 2 [(2000:1000000), (200:100000)]
+[ 5762690 us] SCHEDULER: Process P2 invoked read() for sector 4500000
+[ 5763690 us] ... worked for 1000 us in system call, request buffer cache
+[ 5763690 us] CACHE: Buffer (9000:4500000) found in cache
+[ 5763690 us] CACHE: List 1 [(6000:3000000), (5000:2500000), (9600:4800000), (4001:2000500)] | List 2 [(9000:4500000), (2000:1000000), (200:100000)]
+[ 5763690 us] SCHEDULER: User mode for process P2
+[ 5771690 us] ... worked for 8000 us in user mode
+[ 5771690 us] SCHEDULER: Quantum of process P2 is over, move it to the end of RunQ
+[ 5771690 us] SCHEDULER: Switch context to process P2
+[ 5778690 us] ... worked for 7000 us in user mode (completed)
+[ 5778690 us] SCHEDULER: Process P2 invoked read() for sector 1000000
+[ 5779690 us] ... worked for 1000 us in system call, request buffer cache
+[ 5779690 us] CACHE: Buffer (2000:1000000) found in cache
+[ 5779690 us] CACHE: List 1 [(6000:3000000), (5000:2500000), (9600:4800000), (4001:2000500)] | List 2 [(2000:1000000), (9000:4500000), (200:100000)]
+[ 5779690 us] SCHEDULER: User mode for process P2
+[ 5791690 us] ... worked for 12000 us in user mode
+[ 5791690 us] SCHEDULER: Quantum of process P2 is over, move it to the end of RunQ
+[ 5791690 us] SCHEDULER: Switch context to process P2
+[ 5794690 us] ... worked for 3000 us in user mode (completed)
+[ 5794690 us] SCHEDULER: User mode for process P2
+[ 5809690 us] ... worked for 15000 us in user mode (completed)
+[ 5809690 us] SCHEDULER: Process P2 invoked write() for sector 2000000
+[ 5810690 us] ... worked for 1000 us in system call, request buffer cache
+[ 5810690 us] CACHE: Buffer for sector 2000000 not found in cache
+[ 5810690 us] CACHE: Get free buffer
+[ 5810690 us] CACHE: Buffer (4001:2000500) removed from cache
+[ 5810690 us] CACHE: List 1 [(6000:3000000), (5000:2500000), (9600:4800000)] | List 2 [(2000:1000000), (9000:4500000), (200:100000)]
+[ 5810690 us] DRIVER: Buffer (4000:2000000) scheduled for I/O (READ), queue: current [-:R(100:50000), -:R(400:200000)], new [-:R(4000:2000000)]
+[ 5810690 us] SCHEDULER: Block process P2
+[ 5810690 us] SCHEDULER: Scheduler has nothing to do for 951120 us
+[ 6761810 us] DRIVER: Interrupt from disk, processor was idle
+[ 6761810 us] DRIVER: Completed I/O (READ) for buffer (8000:4000000)
+[ 6761810 us] CACHE: Buffer (8000:4000000) added to cache
+[ 6761810 us] CACHE: List 1 [(8000:4000000), (6000:3000000), (5000:2500000), (9600:4800000)] | List 2 [(2000:1000000), (9000:4500000), (200:100000)]
+[ 6761810 us] SCHEDULER: Wake up process P1
+[ 6761860 us] ... worked for 50 us in disk interrupt handler
+[ 6761860 us] DRIVER: Device strategy FLOOK chose buffer (100:50000) (no requests from current track, first buffer in queue (fastest move))
+[ 6761860 us] DRIVER: Move from track 8000 to track 100 (move through the first track), seek 60000 us, rotation delay 30000 us, sector access 120 us
+[ 6761860 us] DRIVER: Next interrupt from disk will be at 6851980 us
+[ 6761860 us] SCHEDULER: Switch context to process P1
+[ 6761860 us] SCHEDULER: Process P1 continues system call, request buffer cache
+[ 6761860 us] CACHE: Buffer (8000:4000000) found in cache
+[ 6761860 us] CACHE: List 1 [(8000:4000000), (6000:3000000), (5000:2500000), (9600:4800000)] | List 2 [(2000:1000000), (9000:4500000), (200:100000)]
+[ 6761860 us] SCHEDULER: User mode for process P1
+[ 6776860 us] ... worked for 15000 us in user mode (completed)
+[ 6776860 us] SCHEDULER: User mode for process P1
+[ 6781860 us] ... worked for 5000 us in user mode
+[ 6781860 us] SCHEDULER: Quantum of process P1 is over, move it to the end of RunQ
+[ 6781860 us] SCHEDULER: Switch context to process P1
+[ 6791860 us] ... worked for 10000 us in user mode (completed)
+[ 6791860 us] SCHEDULER: Process P1 invoked write() for sector 100250
+[ 6792860 us] ... worked for 1000 us in system call, request buffer cache
+[ 6792860 us] CACHE: Buffer for sector 100250 not found in cache
+[ 6792860 us] CACHE: Get free buffer
+[ 6792860 us] CACHE: Buffer (9600:4800000) removed from cache
+[ 6792860 us] CACHE: List 1 [(8000:4000000), (6000:3000000), (5000:2500000)] | List 2 [(2000:1000000), (9000:4500000), (200:100000)]
+[ 6792860 us] DRIVER: Buffer (200:100250) scheduled for I/O (READ), queue: current [-:R(400:200000)], new [-:R(4000:2000000), -:R(200:100250)]
+[ 6792860 us] SCHEDULER: Block process P1
+[ 6792860 us] SCHEDULER: Scheduler has nothing to do for 59120 us
+[ 6851980 us] DRIVER: Interrupt from disk, processor was idle
+[ 6851980 us] DRIVER: Completed I/O (READ) for buffer (100:50000)
+[ 6851980 us] CACHE: Buffer (100:50000) added to cache
+[ 6851980 us] CACHE: List 1 [(100:50000), (8000:4000000), (6000:3000000), (5000:2500000)] | List 2 [(2000:1000000), (9000:4500000), (200:100000)]
+[ 6851980 us] SCHEDULER: Wake up process P3
+[ 6852030 us] ... worked for 50 us in disk interrupt handler
+[ 6852030 us] DRIVER: Device strategy FLOOK chose buffer (400:200000) (next buffer from current track in direction of increasing sectors)
+[ 6852030 us] DRIVER: Move from track 100 to track 400 (direct move), seek 150000 us, rotation delay 30000 us, sector access 120 us
+[ 6852030 us] DRIVER: Next interrupt from disk will be at 7032150 us
+[ 6852030 us] SCHEDULER: Switch context to process P3
+[ 6852030 us] SCHEDULER: Process P3 continues system call, request buffer cache
+[ 6852030 us] CACHE: Buffer (100:50000) found in cache
+[ 6852030 us] CACHE: List 1 [(100:50000), (8000:4000000), (6000:3000000), (5000:2500000)] | List 2 [(2000:1000000), (9000:4500000), (200:100000)]
+[ 6852030 us] SCHEDULER: User mode for process P3
+[ 6867030 us] ... worked for 15000 us in user mode (completed)
+[ 6867030 us] SCHEDULER: Process P3 invoked read() for sector 1000500
+[ 6868030 us] ... worked for 1000 us in system call, request buffer cache
+[ 6868030 us] CACHE: Buffer for sector 1000500 not found in cache
+[ 6868030 us] CACHE: Get free buffer
+[ 6868030 us] CACHE: Buffer (5000:2500000) removed from cache
+[ 6868030 us] CACHE: List 1 [(100:50000), (8000:4000000), (6000:3000000)] | List 2 [(2000:1000000), (9000:4500000), (200:100000)]
+[ 6868030 us] SCHEDULER: This buffer was modified, will write it
+[ 6868030 us] DRIVER: Buffer (5000:2500000) scheduled for I/O (WRITE), queue: current [], new [-:R(4000:2000000), -:R(200:100250), -:W(5000:2500000)]
+[ 6868030 us] SCHEDULER: Block process P3
+[ 6868030 us] SCHEDULER: Scheduler has nothing to do for 164120 us
+[ 7032150 us] DRIVER: Interrupt from disk, processor was idle
+[ 7032150 us] DRIVER: Completed I/O (READ) for buffer (400:200000)
+[ 7032150 us] CACHE: Buffer (400:200000) added to cache
+[ 7032150 us] CACHE: List 1 [(400:200000), (100:50000), (8000:4000000), (6000:3000000)] | List 2 [(2000:1000000), (9000:4500000), (200:100000)]
+[ 7032150 us] SCHEDULER: Wake up process P4
+[ 7032200 us] ... worked for 50 us in disk interrupt handler
+[ 7032200 us] DRIVER: Device strategy FLOOK chose buffer (4000:2000000) (current queue is empty, queues were swapped; next buffer from current track in direction of increasing sectors)
+[ 7032200 us] DRIVER: Move from track 400 to track 4000 (direct move), seek 1800000 us, rotation delay 30000 us, sector access 120 us
+[ 7032200 us] DRIVER: Next interrupt from disk will be at 8862320 us
+[ 7032200 us] SCHEDULER: Switch context to process P4
+[ 7032200 us] SCHEDULER: Process P4 continues system call, request buffer cache
+[ 7032200 us] CACHE: Buffer (400:200000) found in cache
+[ 7032200 us] CACHE: List 1 [(400:200000), (100:50000), (8000:4000000), (6000:3000000)] | List 2 [(2000:1000000), (9000:4500000), (200:100000)]
+[ 7032200 us] SCHEDULER: User mode for process P4
+[ 7047200 us] ... worked for 15000 us in user mode (completed)
+[ 7047200 us] SCHEDULER: User mode for process P4
+[ 7052200 us] ... worked for 5000 us in user mode
+[ 7052200 us] SCHEDULER: Quantum of process P4 is over, move it to the end of RunQ
+[ 7052200 us] SCHEDULER: Switch context to process P4
+[ 7062200 us] ... worked for 10000 us in user mode (completed)
+[ 7062200 us] SCHEDULER: Process P4 invoked write() for sector 4800000
+[ 7063200 us] ... worked for 1000 us in system call, request buffer cache
+[ 7063200 us] CACHE: Buffer for sector 4800000 not found in cache
+[ 7063200 us] CACHE: Get free buffer
+[ 7063200 us] CACHE: Buffer (6000:3000000) removed from cache
+[ 7063200 us] CACHE: List 1 [(400:200000), (100:50000), (8000:4000000)] | List 2 [(2000:1000000), (9000:4500000), (200:100000)]
+[ 7063200 us] DRIVER: Buffer (9600:4800000) scheduled for I/O (READ), queue: current [-:R(200:100250), -:W(5000:2500000)], new [-:R(9600:4800000)]
+[ 7063200 us] SCHEDULER: Block process P4
+[ 7063200 us] SCHEDULER: Scheduler has nothing to do for 1799120 us
+[ 8862320 us] DRIVER: Interrupt from disk, processor was idle
+[ 8862320 us] DRIVER: Completed I/O (READ) for buffer (4000:2000000)
+[ 8862320 us] CACHE: Buffer (4000:2000000) added to cache
+[ 8862320 us] CACHE: List 1 [(4000:2000000), (400:200000), (100:50000), (8000:4000000)] | List 2 [(2000:1000000), (9000:4500000), (200:100000)]
+[ 8862320 us] SCHEDULER: Wake up process P2
+[ 8862370 us] ... worked for 50 us in disk interrupt handler
+[ 8862370 us] DRIVER: Device strategy FLOOK chose buffer (5000:2500000) (next buffer from current track in direction of increasing sectors)
+[ 8862370 us] DRIVER: Move from track 4000 to track 5000 (direct move), seek 500000 us, rotation delay 30000 us, sector access 120 us
+[ 8862370 us] DRIVER: Next interrupt from disk will be at 9392490 us
+[ 8862370 us] SCHEDULER: Switch context to process P2
+[ 8862370 us] SCHEDULER: Process P2 continues system call, request buffer cache
+[ 8862370 us] CACHE: Buffer (4000:2000000) found in cache
+[ 8862370 us] SCHEDULER: Process P2 modified buffer (4000:2000000)
+[ 8862370 us] CACHE: List 1 [(4000:2000000), (400:200000), (100:50000), (8000:4000000)] | List 2 [(2000:1000000), (9000:4500000), (200:100000)]
+[ 8862370 us] SCHEDULER: Process P2 invoked read() for sector 3500000
+[ 8863370 us] ... worked for 1000 us in system call, request buffer cache
+[ 8863370 us] CACHE: Buffer for sector 3500000 not found in cache
+[ 8863370 us] CACHE: Get free buffer
+[ 8863370 us] CACHE: Buffer (8000:4000000) removed from cache
+[ 8863370 us] CACHE: List 1 [(4000:2000000), (400:200000), (100:50000)] | List 2 [(2000:1000000), (9000:4500000), (200:100000)]
+[ 8863370 us] DRIVER: Buffer (7000:3500000) scheduled for I/O (READ), queue: current [-:R(200:100250)], new [-:R(9600:4800000), -:R(7000:3500000)]
+[ 8863370 us] SCHEDULER: Block process P2
+[ 8863370 us] SCHEDULER: Scheduler has nothing to do for 529120 us
+[ 9392490 us] DRIVER: Interrupt from disk, processor was idle
+[ 9392490 us] DRIVER: Completed I/O (WRITE) for buffer (5000:2500000)
+[ 9392490 us] DRIVER: Buffer (2001:1000500) scheduled for I/O (READ), queue: current [-:R(200:100250)], new [-:R(9600:4800000), -:R(7000:3500000), -:R(2001:1000500)]
+[ 9392540 us] ... worked for 50 us in disk interrupt handler
+[ 9392540 us] DRIVER: Device strategy FLOOK chose buffer (200:100250) (no requests from current track, first buffer in queue (fastest move))
+[ 9392540 us] DRIVER: Move from track 5000 to track 200 (move through the first track), seek 110000 us, rotation delay 30000 us, sector access 120 us
+[ 9392540 us] DRIVER: Next interrupt from disk will be at 9532660 us
+[ 9392540 us] SCHEDULER: Scheduler has nothing to do for 140120 us
+[ 9532660 us] DRIVER: Interrupt from disk, processor was idle
+[ 9532660 us] DRIVER: Completed I/O (READ) for buffer (200:100250)
+[ 9532660 us] CACHE: Buffer (200:100250) added to cache
+[ 9532660 us] CACHE: List 1 [(200:100250), (4000:2000000), (400:200000), (100:50000)] | List 2 [(2000:1000000), (9000:4500000), (200:100000)]
+[ 9532660 us] SCHEDULER: Wake up process P1
+[ 9532710 us] ... worked for 50 us in disk interrupt handler
+[ 9532710 us] DRIVER: Device strategy FLOOK chose buffer (2001:1000500) (current queue is empty, queues were swapped; next buffer from current track in direction of increasing sectors)
+[ 9532710 us] DRIVER: Move from track 200 to track 2001 (direct move), seek 900500 us, rotation delay 30000 us, sector access 120 us
+[ 9532710 us] DRIVER: Next interrupt from disk will be at 10463330 us
+[ 9532710 us] SCHEDULER: Switch context to process P1
+[ 9532710 us] SCHEDULER: Process P1 continues system call, request buffer cache
+[ 9532710 us] CACHE: Buffer (200:100250) found in cache
+[ 9532710 us] SCHEDULER: Process P1 modified buffer (200:100250)
+[ 9532710 us] CACHE: List 1 [(200:100250), (4000:2000000), (400:200000), (100:50000)] | List 2 [(2000:1000000), (9000:4500000), (200:100000)]
+[ 9532710 us] SCHEDULER: Process P1 invoked read() for sector 2500000
+[ 9533710 us] ... worked for 1000 us in system call, request buffer cache
+[ 9533710 us] CACHE: Buffer for sector 2500000 not found in cache
+[ 9533710 us] CACHE: Get free buffer
+[ 9533710 us] CACHE: Buffer (100:50000) removed from cache
+[ 9533710 us] CACHE: List 1 [(200:100250), (4000:2000000), (400:200000)] | List 2 [(2000:1000000), (9000:4500000), (200:100000)]
+[ 9533710 us] DRIVER: Buffer (5000:2500000) scheduled for I/O (READ), queue: current [-:R(7000:3500000), -:R(9600:4800000)], new [-:R(5000:2500000)]
+[ 9533710 us] SCHEDULER: Block process P1
+[ 9533710 us] SCHEDULER: Scheduler has nothing to do for 929620 us
+[10463330 us] DRIVER: Interrupt from disk, processor was idle
+[10463330 us] DRIVER: Completed I/O (READ) for buffer (2001:1000500)
+[10463330 us] CACHE: Buffer (2001:1000500) added to cache
+[10463330 us] CACHE: List 1 [(2001:1000500), (200:100250), (4000:2000000), (400:200000)] | List 2 [(2000:1000000), (9000:4500000), (200:100000)]
+[10463330 us] SCHEDULER: Wake up process P3
+[10463380 us] ... worked for 50 us in disk interrupt handler
+[10463380 us] DRIVER: Device strategy FLOOK chose buffer (7000:3500000) (next buffer from current track in direction of increasing sectors)
+[10463380 us] DRIVER: Move from track 2001 to track 7000 (move through the last track), seek 1509500 us, rotation delay 30000 us, sector access 120 us
+[10463380 us] DRIVER: Next interrupt from disk will be at 12003000 us
+[10463380 us] SCHEDULER: Switch context to process P3
+[10463380 us] SCHEDULER: Process P3 continues system call, request buffer cache
+[10463380 us] CACHE: Buffer (2001:1000500) found in cache
+[10463380 us] CACHE: List 1 [(2001:1000500), (200:100250), (4000:2000000), (400:200000)] | List 2 [(2000:1000000), (9000:4500000), (200:100000)]
+[10463380 us] SCHEDULER: User mode for process P3
+[10478380 us] ... worked for 15000 us in user mode (completed)
+[10478380 us] SCHEDULER: Process P3 invoked read() for sector 4500000
+[10479380 us] ... worked for 1000 us in system call, request buffer cache
+[10479380 us] CACHE: Buffer (9000:4500000) found in cache
+[10479380 us] CACHE: List 1 [(2001:1000500), (200:100250), (4000:2000000), (400:200000)] | List 2 [(9000:4500000), (2000:1000000), (200:100000)]
+[10479380 us] SCHEDULER: User mode for process P3
+[10483380 us] ... worked for 4000 us in user mode
+[10483380 us] SCHEDULER: Quantum of process P3 is over, move it to the end of RunQ
+[10483380 us] SCHEDULER: Switch context to process P3
+[10494380 us] ... worked for 11000 us in user mode (completed)
+[10494380 us] SCHEDULER: Process P3 invoked read() for sector 2000000
+[10495380 us] ... worked for 1000 us in system call, request buffer cache
+[10495380 us] CACHE: Buffer (4000:2000000) found in cache
+[10495380 us] CACHE: List 1 [(2001:1000500), (200:100250), (400:200000)] | List 2 [(4000:2000000), (9000:4500000), (2000:1000000), (200:100000)]
+[10495380 us] SCHEDULER: User mode for process P3
+[10503380 us] ... worked for 8000 us in user mode
+[10503380 us] SCHEDULER: Quantum of process P3 is over, move it to the end of RunQ
+[10503380 us] SCHEDULER: Switch context to process P3
+[10510380 us] ... worked for 7000 us in user mode (completed)
+[10510380 us] SCHEDULER: Process P3 invoked read() for sector 50000
+[10511380 us] ... worked for 1000 us in system call, request buffer cache
+[10511380 us] CACHE: Buffer for sector 50000 not found in cache
+[10511380 us] CACHE: Get free buffer
+[10511380 us] CACHE: Buffer (400:200000) removed from cache
+[10511380 us] CACHE: List 1 [(2001:1000500), (200:100250)] | List 2 [(4000:2000000), (9000:4500000), (2000:1000000), (200:100000)]
+[10511380 us] DRIVER: Buffer (100:50000) scheduled for I/O (READ), queue: current [-:R(9600:4800000)], new [-:R(5000:2500000), -:R(100:50000)]
+[10511380 us] SCHEDULER: Block process P3
+[10511380 us] SCHEDULER: Scheduler has nothing to do for 1491620 us
+[12003000 us] DRIVER: Interrupt from disk, processor was idle
+[12003000 us] DRIVER: Completed I/O (READ) for buffer (7000:3500000)
+[12003000 us] CACHE: Buffer (7000:3500000) added to cache
+[12003000 us] CACHE: List 1 [(7000:3500000), (2001:1000500), (200:100250)] | List 2 [(4000:2000000), (9000:4500000), (2000:1000000), (200:100000)]
+[12003000 us] SCHEDULER: Wake up process P2
+[12003050 us] ... worked for 50 us in disk interrupt handler
+[12003050 us] DRIVER: Device strategy FLOOK chose buffer (9600:4800000) (next buffer from current track in direction of increasing sectors)
+[12003050 us] DRIVER: Move from track 7000 to track 9600 (move through the last track), seek 209500 us, rotation delay 30000 us, sector access 120 us
+[12003050 us] DRIVER: Next interrupt from disk will be at 12242670 us
+[12003050 us] SCHEDULER: Switch context to process P2
+[12003050 us] SCHEDULER: Process P2 continues system call, request buffer cache
+[12003050 us] CACHE: Buffer (7000:3500000) found in cache
+[12003050 us] CACHE: List 1 [(7000:3500000), (2001:1000500), (200:100250)] | List 2 [(4000:2000000), (9000:4500000), (2000:1000000), (200:100000)]
+[12003050 us] SCHEDULER: User mode for process P2
+[12018050 us] ... worked for 15000 us in user mode (completed)
+[12018050 us] SCHEDULER: Process P2 invoked read() for sector 50000
+[12019050 us] ... worked for 1000 us in system call, request buffer cache
+[12019050 us] CACHE: Buffer for sector 50000 not found in cache
+[12019050 us] SCHEDULER: But this buffer is scheduled for I/O (READ)
+[12019050 us] SCHEDULER: Block process P2
+[12019050 us] SCHEDULER: Scheduler has nothing to do for 223620 us
+[12242670 us] DRIVER: Interrupt from disk, processor was idle
+[12242670 us] DRIVER: Completed I/O (READ) for buffer (9600:4800000)
+[12242670 us] CACHE: Buffer (9600:4800000) added to cache
+[12242670 us] CACHE: List 1 [(9600:4800000), (7000:3500000), (2001:1000500), (200:100250)] | List 2 [(4000:2000000), (9000:4500000), (2000:1000000), (200:100000)]
+[12242670 us] SCHEDULER: Wake up process P4
+[12242720 us] ... worked for 50 us in disk interrupt handler
+[12242720 us] DRIVER: Device strategy FLOOK chose buffer (100:50000) (current queue is empty, queues were swapped; no requests from current track, first buffer in queue (fastest move))
+[12242720 us] DRIVER: Move from track 9600 to track 100 (move through the first track), seek 60000 us, rotation delay 30000 us, sector access 120 us
+[12242720 us] DRIVER: Next interrupt from disk will be at 12332840 us
+[12242720 us] SCHEDULER: Switch context to process P4
+[12242720 us] SCHEDULER: Process P4 continues system call, request buffer cache
+[12242720 us] CACHE: Buffer (9600:4800000) found in cache
+[12242720 us] SCHEDULER: Process P4 modified buffer (9600:4800000)
+[12242720 us] CACHE: List 1 [(9600:4800000), (7000:3500000), (2001:1000500), (200:100250)] | List 2 [(4000:2000000), (9000:4500000), (2000:1000000), (200:100000)]
+[12242720 us] SCHEDULER: Process P4 invoked read() for sector 2000500
+[12243720 us] ... worked for 1000 us in system call, request buffer cache
+[12243720 us] CACHE: Buffer for sector 2000500 not found in cache
+[12243720 us] CACHE: Get free buffer
+[12243720 us] CACHE: Buffer (200:100250) removed from cache
+[12243720 us] CACHE: List 1 [(9600:4800000), (7000:3500000), (2001:1000500)] | List 2 [(4000:2000000), (9000:4500000), (2000:1000000), (200:100000)]
+[12243720 us] SCHEDULER: This buffer was modified, will write it
+[12243720 us] DRIVER: Buffer (200:100250) scheduled for I/O (WRITE), queue: current [-:R(5000:2500000)], new [-:W(200:100250)]
+[12243720 us] SCHEDULER: Block process P4
+[12243720 us] SCHEDULER: Scheduler has nothing to do for 89120 us
+[12332840 us] DRIVER: Interrupt from disk, processor was idle
+[12332840 us] DRIVER: Completed I/O (READ) for buffer (100:50000)
+[12332840 us] CACHE: Buffer (100:50000) added to cache
+[12332840 us] CACHE: List 1 [(100:50000), (9600:4800000), (7000:3500000), (2001:1000500)] | List 2 [(4000:2000000), (9000:4500000), (2000:1000000), (200:100000)]
+[12332840 us] SCHEDULER: Wake up process P3
+[12332840 us] SCHEDULER: Wake up process P2
+[12332890 us] ... worked for 50 us in disk interrupt handler
+[12332890 us] DRIVER: Device strategy FLOOK chose buffer (5000:2500000) (next buffer from current track in direction of increasing sectors)
+[12332890 us] DRIVER: Move from track 100 to track 5000 (direct move), seek 2450000 us, rotation delay 30000 us, sector access 120 us
+[12332890 us] DRIVER: Next interrupt from disk will be at 14813010 us
+[12332890 us] SCHEDULER: Switch context to process P3
+[12332890 us] SCHEDULER: Process P3 continues system call, request buffer cache
+[12332890 us] CACHE: Buffer (100:50000) found in cache
+[12332890 us] CACHE: List 1 [(100:50000), (9600:4800000), (7000:3500000), (2001:1000500)] | List 2 [(4000:2000000), (9000:4500000), (2000:1000000), (200:100000)]
+[12332890 us] SCHEDULER: User mode for process P3
+[12347890 us] ... worked for 15000 us in user mode (completed)
+[12347890 us] SCHEDULER: User mode for process P3
+[12352890 us] ... worked for 5000 us in user mode
+[12352890 us] SCHEDULER: Quantum of process P3 is over, move it to the end of RunQ
+[12352890 us] SCHEDULER: Switch context to process P2
+[12352890 us] SCHEDULER: Process P2 continues system call, request buffer cache
+[12352890 us] CACHE: Buffer (100:50000) found in cache
+[12352890 us] CACHE: List 1 [(200:100000), (9600:4800000), (7000:3500000), (2001:1000500)] | List 2 [(100:50000), (4000:2000000), (9000:4500000), (2000:1000000)]
+[12352890 us] SCHEDULER: User mode for process P2
+[12367890 us] ... worked for 15000 us in user mode (completed)
+[12367890 us] SCHEDULER: Process P2 exited
+[12367890 us] SCHEDULER: Switch context to process P3
+[12377890 us] ... worked for 10000 us in user mode (completed)
+[12377890 us] SCHEDULER: Process P3 invoked write() for sector 1500000
+[12378890 us] ... worked for 1000 us in system call, request buffer cache
+[12378890 us] CACHE: Buffer for sector 1500000 not found in cache
+[12378890 us] CACHE: Get free buffer
+[12378890 us] CACHE: Buffer (2001:1000500) removed from cache
+[12378890 us] CACHE: List 1 [(200:100000), (9600:4800000), (7000:3500000)] | List 2 [(100:50000), (4000:2000000), (9000:4500000), (2000:1000000)]
+[12378890 us] DRIVER: Buffer (3000:1500000) scheduled for I/O (READ), queue: current [], new [-:W(200:100250), -:R(3000:1500000)]
+[12378890 us] SCHEDULER: Block process P3
+[12378890 us] SCHEDULER: Scheduler has nothing to do for 2434120 us
+[14813010 us] DRIVER: Interrupt from disk, processor was idle
+[14813010 us] DRIVER: Completed I/O (READ) for buffer (5000:2500000)
+[14813010 us] CACHE: Buffer (5000:2500000) added to cache
+[14813010 us] CACHE: List 1 [(5000:2500000), (200:100000), (9600:4800000), (7000:3500000)] | List 2 [(100:50000), (4000:2000000), (9000:4500000), (2000:1000000)]
+[14813010 us] SCHEDULER: Wake up process P1
+[14813060 us] ... worked for 50 us in disk interrupt handler
+[14813060 us] DRIVER: Device strategy FLOOK chose buffer (200:100250) (current queue is empty, queues were swapped; no requests from current track, first buffer in queue (fastest move))
+[14813060 us] DRIVER: Move from track 5000 to track 200 (move through the first track), seek 110000 us, rotation delay 30000 us, sector access 120 us
+[14813060 us] DRIVER: Next interrupt from disk will be at 14953180 us
+[14813060 us] SCHEDULER: Switch context to process P1
+[14813060 us] SCHEDULER: Process P1 continues system call, request buffer cache
+[14813060 us] CACHE: Buffer (5000:2500000) found in cache
+[14813060 us] CACHE: List 1 [(5000:2500000), (200:100000), (9600:4800000), (7000:3500000)] | List 2 [(100:50000), (4000:2000000), (9000:4500000), (2000:1000000)]
+[14813060 us] SCHEDULER: User mode for process P1
+[14828060 us] ... worked for 15000 us in user mode (completed)
+[14828060 us] SCHEDULER: Process P1 invoked read() for sector 3000000
+[14829060 us] ... worked for 1000 us in system call, request buffer cache
+[14829060 us] CACHE: Buffer for sector 3000000 not found in cache
+[14829060 us] CACHE: Get free buffer
+[14829060 us] CACHE: Buffer (7000:3500000) removed from cache
+[14829060 us] CACHE: List 1 [(5000:2500000), (200:100000), (9600:4800000)] | List 2 [(100:50000), (4000:2000000), (9000:4500000), (2000:1000000)]
+[14829060 us] DRIVER: Buffer (6000:3000000) scheduled for I/O (READ), queue: current [-:R(3000:1500000)], new [-:R(6000:3000000)]
+[14829060 us] SCHEDULER: Block process P1
+[14829060 us] SCHEDULER: Scheduler has nothing to do for 124120 us
+[14953180 us] DRIVER: Interrupt from disk, processor was idle
+[14953180 us] DRIVER: Completed I/O (WRITE) for buffer (200:100250)
+[14953180 us] DRIVER: Buffer (4001:2000500) scheduled for I/O (READ), queue: current [-:R(3000:1500000)], new [-:R(6000:3000000), -:R(4001:2000500)]
+[14953230 us] ... worked for 50 us in disk interrupt handler
+[14953230 us] DRIVER: Device strategy FLOOK chose buffer (3000:1500000) (next buffer from current track in direction of increasing sectors)
+[14953230 us] DRIVER: Move from track 200 to track 3000 (direct move), seek 1400000 us, rotation delay 30000 us, sector access 120 us
+[14953230 us] DRIVER: Next interrupt from disk will be at 16383350 us
+[14953230 us] SCHEDULER: Scheduler has nothing to do for 1430120 us
+[16383350 us] DRIVER: Interrupt from disk, processor was idle
+[16383350 us] DRIVER: Completed I/O (READ) for buffer (3000:1500000)
+[16383350 us] CACHE: Buffer (3000:1500000) added to cache
+[16383350 us] CACHE: List 1 [(3000:1500000), (5000:2500000), (200:100000), (9600:4800000)] | List 2 [(100:50000), (4000:2000000), (9000:4500000), (2000:1000000)]
+[16383350 us] SCHEDULER: Wake up process P3
+[16383400 us] ... worked for 50 us in disk interrupt handler
+[16383400 us] DRIVER: Device strategy FLOOK chose buffer (4001:2000500) (current queue is empty, queues were swapped; next buffer from current track in direction of increasing sectors)
+[16383400 us] DRIVER: Move from track 3000 to track 4001 (direct move), seek 500500 us, rotation delay 30000 us, sector access 120 us
+[16383400 us] DRIVER: Next interrupt from disk will be at 16914020 us
+[16383400 us] SCHEDULER: Switch context to process P3
+[16383400 us] SCHEDULER: Process P3 continues system call, request buffer cache
+[16383400 us] CACHE: Buffer (3000:1500000) found in cache
+[16383400 us] SCHEDULER: Process P3 modified buffer (3000:1500000)
+[16383400 us] CACHE: List 1 [(3000:1500000), (5000:2500000), (200:100000), (9600:4800000)] | List 2 [(100:50000), (4000:2000000), (9000:4500000), (2000:1000000)]
+[16383400 us] SCHEDULER: Process P3 invoked read() for sector 100000
+[16384400 us] ... worked for 1000 us in system call, request buffer cache
+[16384400 us] CACHE: Buffer (200:100000) found in cache
+[16384400 us] CACHE: List 1 [(2000:1000000), (3000:1500000), (5000:2500000), (9600:4800000)] | List 2 [(200:100000), (100:50000), (4000:2000000), (9000:4500000)]
+[16384400 us] SCHEDULER: User mode for process P3
+[16399400 us] ... worked for 15000 us in user mode (completed)
+[16399400 us] SCHEDULER: Process P3 exited
+[16399400 us] SCHEDULER: Scheduler has nothing to do for 514620 us
+[16914020 us] DRIVER: Interrupt from disk, processor was idle
+[16914020 us] DRIVER: Completed I/O (READ) for buffer (4001:2000500)
+[16914020 us] CACHE: Buffer (4001:2000500) added to cache
+[16914020 us] CACHE: List 1 [(4001:2000500), (2000:1000000), (3000:1500000), (5000:2500000), (9600:4800000)] | List 2 [(200:100000), (100:50000), (4000:2000000), (9000:4500000)]
+[16914020 us] SCHEDULER: Wake up process P4
+[16914070 us] ... worked for 50 us in disk interrupt handler
+[16914070 us] DRIVER: Device strategy FLOOK chose buffer (6000:3000000) (next buffer from current track in direction of increasing sectors)
+[16914070 us] DRIVER: Move from track 4001 to track 6000 (direct move), seek 999500 us, rotation delay 30000 us, sector access 120 us
+[16914070 us] DRIVER: Next interrupt from disk will be at 17943690 us
+[16914070 us] SCHEDULER: Switch context to process P4
+[16914070 us] SCHEDULER: Process P4 continues system call, request buffer cache
+[16914070 us] CACHE: Buffer (4001:2000500) found in cache
+[16914070 us] CACHE: List 1 [(4001:2000500), (2000:1000000), (3000:1500000), (5000:2500000), (9600:4800000)] | List 2 [(200:100000), (100:50000), (4000:2000000), (9000:4500000)]
+[16914070 us] SCHEDULER: User mode for process P4
+[16929070 us] ... worked for 15000 us in user mode (completed)
+[16929070 us] SCHEDULER: Process P4 invoked read() for sector 3500000
+[16930070 us] ... worked for 1000 us in system call, request buffer cache
+[16930070 us] CACHE: Buffer for sector 3500000 not found in cache
+[16930070 us] CACHE: Get free buffer
+[16930070 us] CACHE: Buffer (9600:4800000) removed from cache
+[16930070 us] CACHE: List 1 [(4001:2000500), (2000:1000000), (3000:1500000), (5000:2500000)] | List 2 [(200:100000), (100:50000), (4000:2000000), (9000:4500000)]
+[16930070 us] SCHEDULER: This buffer was modified, will write it
+[16930070 us] DRIVER: Buffer (9600:4800000) scheduled for I/O (WRITE), queue: current [], new [-:W(9600:4800000)]
+[16930070 us] SCHEDULER: Block process P4
+[16930070 us] SCHEDULER: Scheduler has nothing to do for 1013620 us
+[17943690 us] DRIVER: Interrupt from disk, processor was idle
+[17943690 us] DRIVER: Completed I/O (READ) for buffer (6000:3000000)
+[17943690 us] CACHE: Buffer (6000:3000000) added to cache
+[17943690 us] CACHE: List 1 [(6000:3000000), (4001:2000500), (2000:1000000), (3000:1500000), (5000:2500000)] | List 2 [(200:100000), (100:50000), (4000:2000000), (9000:4500000)]
+[17943690 us] SCHEDULER: Wake up process P1
+[17943740 us] ... worked for 50 us in disk interrupt handler
+[17943740 us] DRIVER: Device strategy FLOOK chose buffer (9600:4800000) (current queue is empty, queues were swapped; next buffer from current track in direction of increasing sectors)
+[17943740 us] DRIVER: Move from track 6000 to track 9600 (move through the last track), seek 209500 us, rotation delay 30000 us, sector access 120 us
+[17943740 us] DRIVER: Next interrupt from disk will be at 18183360 us
+[17943740 us] SCHEDULER: Switch context to process P1
+[17943740 us] SCHEDULER: Process P1 continues system call, request buffer cache
+[17943740 us] CACHE: Buffer (6000:3000000) found in cache
+[17943740 us] CACHE: List 1 [(6000:3000000), (4001:2000500), (2000:1000000), (3000:1500000), (5000:2500000)] | List 2 [(200:100000), (100:50000), (4000:2000000), (9000:4500000)]
+[17943740 us] SCHEDULER: User mode for process P1
+[17958740 us] ... worked for 15000 us in user mode (completed)
+[17958740 us] SCHEDULER: Process P1 invoked read() for sector 4000000
+[17959740 us] ... worked for 1000 us in system call, request buffer cache
+[17959740 us] CACHE: Buffer for sector 4000000 not found in cache
+[17959740 us] CACHE: Get free buffer
+[17959740 us] CACHE: Buffer (5000:2500000) removed from cache
+[17959740 us] CACHE: List 1 [(6000:3000000), (4001:2000500), (2000:1000000), (3000:1500000)] | List 2 [(200:100000), (100:50000), (4000:2000000), (9000:4500000)]
+[17959740 us] DRIVER: Buffer (8000:4000000) scheduled for I/O (READ), queue: current [], new [-:R(8000:4000000)]
+[17959740 us] SCHEDULER: Block process P1
+[17959740 us] SCHEDULER: Scheduler has nothing to do for 223620 us
+[18183360 us] DRIVER: Interrupt from disk, processor was idle
+[18183360 us] DRIVER: Completed I/O (WRITE) for buffer (9600:4800000)
+[18183360 us] DRIVER: Buffer (7000:3500000) scheduled for I/O (READ), queue: current [], new [-:R(8000:4000000), -:R(7000:3500000)]
+[18183410 us] ... worked for 50 us in disk interrupt handler
+[18183410 us] DRIVER: Device strategy FLOOK chose buffer (7000:3500000) (current queue is empty, queues were swapped; no requests from current track, first buffer in queue (fastest move))
+[18183410 us] DRIVER: Move from track 9600 to track 7000 (direct move), seek 1300000 us, rotation delay 30000 us, sector access 120 us
+[18183410 us] DRIVER: Next interrupt from disk will be at 19513530 us
+[18183410 us] SCHEDULER: Scheduler has nothing to do for 1330120 us
+[19513530 us] DRIVER: Interrupt from disk, processor was idle
+[19513530 us] DRIVER: Completed I/O (READ) for buffer (7000:3500000)
+[19513530 us] CACHE: Buffer (7000:3500000) added to cache
+[19513530 us] CACHE: List 1 [(7000:3500000), (6000:3000000), (4001:2000500), (2000:1000000), (3000:1500000)] | List 2 [(200:100000), (100:50000), (4000:2000000), (9000:4500000)]
+[19513530 us] SCHEDULER: Wake up process P4
+[19513580 us] ... worked for 50 us in disk interrupt handler
+[19513580 us] DRIVER: Device strategy FLOOK chose buffer (8000:4000000) (next buffer from current track in direction of increasing sectors)
+[19513580 us] DRIVER: Move from track 7000 to track 8000 (direct move), seek 500000 us, rotation delay 30000 us, sector access 120 us
+[19513580 us] DRIVER: Next interrupt from disk will be at 20043700 us
+[19513580 us] SCHEDULER: Switch context to process P4
+[19513580 us] SCHEDULER: Process P4 continues system call, request buffer cache
+[19513580 us] CACHE: Buffer (7000:3500000) found in cache
+[19513580 us] CACHE: List 1 [(7000:3500000), (6000:3000000), (4001:2000500), (2000:1000000), (3000:1500000)] | List 2 [(200:100000), (100:50000), (4000:2000000), (9000:4500000)]
+[19513580 us] SCHEDULER: User mode for process P4
+[19528580 us] ... worked for 15000 us in user mode (completed)
+[19528580 us] SCHEDULER: Process P4 invoked read() for sector 200000
+[19529580 us] ... worked for 1000 us in system call, request buffer cache
+[19529580 us] CACHE: Buffer for sector 200000 not found in cache
+[19529580 us] CACHE: Get free buffer
+[19529580 us] CACHE: Buffer (3000:1500000) removed from cache
+[19529580 us] CACHE: List 1 [(7000:3500000), (6000:3000000), (4001:2000500), (2000:1000000)] | List 2 [(200:100000), (100:50000), (4000:2000000), (9000:4500000)]
+[19529580 us] SCHEDULER: This buffer was modified, will write it
+[19529580 us] DRIVER: Buffer (3000:1500000) scheduled for I/O (WRITE), queue: current [], new [-:W(3000:1500000)]
+[19529580 us] SCHEDULER: Block process P4
+[19529580 us] SCHEDULER: Scheduler has nothing to do for 514120 us
+[20043700 us] DRIVER: Interrupt from disk, processor was idle
+[20043700 us] DRIVER: Completed I/O (READ) for buffer (8000:4000000)
+[20043700 us] CACHE: Buffer (8000:4000000) added to cache
+[20043700 us] CACHE: List 1 [(8000:4000000), (7000:3500000), (6000:3000000), (4001:2000500), (2000:1000000)] | List 2 [(200:100000), (100:50000), (4000:2000000), (9000:4500000)]
+[20043700 us] SCHEDULER: Wake up process P1
+[20043750 us] ... worked for 50 us in disk interrupt handler
+[20043750 us] DRIVER: Device strategy FLOOK chose buffer (3000:1500000) (current queue is empty, queues were swapped; no requests from current track, first buffer in queue (fastest move))
+[20043750 us] DRIVER: Move from track 8000 to track 3000 (move through the first track), seek 1510000 us, rotation delay 30000 us, sector access 120 us
+[20043750 us] DRIVER: Next interrupt from disk will be at 21583870 us
+[20043750 us] SCHEDULER: Switch context to process P1
+[20043750 us] SCHEDULER: Process P1 continues system call, request buffer cache
+[20043750 us] CACHE: Buffer (8000:4000000) found in cache
+[20043750 us] CACHE: List 1 [(8000:4000000), (7000:3500000), (6000:3000000), (4001:2000500), (2000:1000000)] | List 2 [(200:100000), (100:50000), (4000:2000000), (9000:4500000)]
+[20043750 us] SCHEDULER: User mode for process P1
+[20058750 us] ... worked for 15000 us in user mode (completed)
+[20058750 us] SCHEDULER: Process P1 exited
+[20058750 us] SCHEDULER: Scheduler has nothing to do for 1525120 us
+[21583870 us] DRIVER: Interrupt from disk, processor was idle
+[21583870 us] DRIVER: Completed I/O (WRITE) for buffer (3000:1500000)
+[21583870 us] DRIVER: Buffer (400:200000) scheduled for I/O (READ), queue: current [], new [-:R(400:200000)]
+[21583920 us] ... worked for 50 us in disk interrupt handler
+[21583920 us] DRIVER: Device strategy FLOOK chose buffer (400:200000) (current queue is empty, queues were swapped; no requests from current track, first buffer in queue (fastest move))
+[21583920 us] DRIVER: Move from track 3000 to track 400 (move through the first track), seek 210000 us, rotation delay 30000 us, sector access 120 us
+[21583920 us] DRIVER: Next interrupt from disk will be at 21824040 us
+[21583920 us] SCHEDULER: Scheduler has nothing to do for 240120 us
+[21824040 us] DRIVER: Interrupt from disk, processor was idle
+[21824040 us] DRIVER: Completed I/O (READ) for buffer (400:200000)
+[21824040 us] CACHE: Buffer (400:200000) added to cache
+[21824040 us] CACHE: List 1 [(400:200000), (8000:4000000), (7000:3500000), (6000:3000000), (4001:2000500), (2000:1000000)] | List 2 [(200:100000), (100:50000), (4000:2000000), (9000:4500000)]
+[21824040 us] SCHEDULER: Wake up process P4
+[21824090 us] ... worked for 50 us in disk interrupt handler
+[21824090 us] SCHEDULER: Switch context to process P4
+[21824090 us] SCHEDULER: Process P4 continues system call, request buffer cache
+[21824090 us] CACHE: Buffer (400:200000) found in cache
+[21824090 us] CACHE: List 1 [(400:200000), (8000:4000000), (7000:3500000), (6000:3000000), (4001:2000500), (2000:1000000)] | List 2 [(200:100000), (100:50000), (4000:2000000), (9000:4500000)]
+[21824090 us] SCHEDULER: User mode for process P4
+[21839090 us] ... worked for 15000 us in user mode (completed)
+[21839090 us] SCHEDULER: Process P4 invoked read() for sector 1500000
+[21840090 us] ... worked for 1000 us in system call, request buffer cache
+[21840090 us] CACHE: Buffer for sector 1500000 not found in cache
+[21840090 us] CACHE: Get free buffer
+[21840090 us] CACHE: Buffer (2000:1000000) removed from cache
+[21840090 us] CACHE: List 1 [(400:200000), (8000:4000000), (7000:3500000), (6000:3000000), (4001:2000500)] | List 2 [(200:100000), (100:50000), (4000:2000000), (9000:4500000)]
+[21840090 us] SCHEDULER: This buffer was modified, will write it
+[21840090 us] DRIVER: Buffer (2000:1000000) scheduled for I/O (WRITE), queue: current [], new [-:W(2000:1000000)]
+[21840090 us] DRIVER: Device strategy FLOOK chose buffer (2000:1000000) (current queue is empty, queues were swapped; next buffer from current track in direction of increasing sectors)
+[21840090 us] DRIVER: Move from track 400 to track 2000 (direct move), seek 800000 us, rotation delay 30000 us, sector access 120 us
+[21840090 us] DRIVER: Next interrupt from disk will be at 22670210 us
+[21840090 us] SCHEDULER: Block process P4
+[21840090 us] SCHEDULER: Scheduler has nothing to do for 830120 us
+[22670210 us] DRIVER: Interrupt from disk, processor was idle
+[22670210 us] DRIVER: Completed I/O (WRITE) for buffer (2000:1000000)
+[22670210 us] DRIVER: Buffer (3000:1500000) scheduled for I/O (READ), queue: current [], new [-:R(3000:1500000)]
+[22670260 us] ... worked for 50 us in disk interrupt handler
+[22670260 us] DRIVER: Device strategy FLOOK chose buffer (3000:1500000) (current queue is empty, queues were swapped; next buffer from current track in direction of increasing sectors)
+[22670260 us] DRIVER: Move from track 2000 to track 3000 (direct move), seek 500000 us, rotation delay 30000 us, sector access 120 us
+[22670260 us] DRIVER: Next interrupt from disk will be at 23200380 us
+[22670260 us] SCHEDULER: Scheduler has nothing to do for 530120 us
+[23200380 us] DRIVER: Interrupt from disk, processor was idle
+[23200380 us] DRIVER: Completed I/O (READ) for buffer (3000:1500000)
+[23200380 us] CACHE: Buffer (3000:1500000) added to cache
+[23200380 us] CACHE: List 1 [(3000:1500000), (400:200000), (8000:4000000), (7000:3500000), (6000:3000000), (4001:2000500)] | List 2 [(200:100000), (100:50000), (4000:2000000), (9000:4500000)]
+[23200380 us] SCHEDULER: Wake up process P4
+[23200430 us] ... worked for 50 us in disk interrupt handler
+[23200430 us] SCHEDULER: Switch context to process P4
+[23200430 us] SCHEDULER: Process P4 continues system call, request buffer cache
+[23200430 us] CACHE: Buffer (3000:1500000) found in cache
+[23200430 us] CACHE: List 1 [(3000:1500000), (400:200000), (8000:4000000), (7000:3500000), (6000:3000000), (4001:2000500)] | List 2 [(200:100000), (100:50000), (4000:2000000), (9000:4500000)]
+[23200430 us] SCHEDULER: User mode for process P4
+[23215430 us] ... worked for 15000 us in user mode (completed)
+[23215430 us] SCHEDULER: Process P4 exited
+[23215430 us] SCHEDULER: All processes completed
+[23215430 us] SCHEDULER: Flushing buffer cache
+[23215430 us] CACHE: Buffer (4001:2000500) removed from cache
+[23215430 us] CACHE: Buffer (6000:3000000) removed from cache
+[23215430 us] CACHE: Buffer (7000:3500000) removed from cache
+[23215430 us] CACHE: Buffer (8000:4000000) removed from cache
+[23215430 us] CACHE: Buffer (400:200000) removed from cache
+[23215430 us] CACHE: Buffer (3000:1500000) removed from cache
+[23215430 us] CACHE: Buffer (9000:4500000) removed from cache
+[23215430 us] CACHE: Buffer (4000:2000000) removed from cache
+[23215430 us] CACHE: Buffer (100:50000) removed from cache
+[23215430 us] CACHE: Buffer (200:100000) removed from cache
+[23215430 us] DRIVER: Buffer (9000:4500000) scheduled for I/O (WRITE), queue: current [], new [-:W(9000:4500000)]
+[23215430 us] DRIVER: Buffer (4000:2000000) scheduled for I/O (WRITE), queue: current [], new [-:W(9000:4500000), -:W(4000:2000000)]
+[23215430 us] DRIVER: Device strategy FLOOK chose buffer (4000:2000000) (current queue is empty, queues were swapped; next buffer from current track in direction of increasing sectors)
+[23215430 us] DRIVER: Move from track 3000 to track 4000 (direct move), seek 500000 us, rotation delay 30000 us, sector access 120 us
+[23215430 us] DRIVER: Next interrupt from disk will be at 23745550 us
+[23215430 us] SCHEDULER: Scheduler has nothing to do for 530120 us
+[23745550 us] DRIVER: Interrupt from disk, processor was idle
+[23745550 us] DRIVER: Completed I/O (WRITE) for buffer (4000:2000000)
+[23745600 us] ... worked for 50 us in disk interrupt handler
+[23745600 us] DRIVER: Device strategy FLOOK chose buffer (9000:4500000) (next buffer from current track in direction of increasing sectors)
+[23745600 us] DRIVER: Move from track 4000 to track 9000 (move through the last track), seek 509500 us, rotation delay 30000 us, sector access 120 us
+[23745600 us] DRIVER: Next interrupt from disk will be at 24285220 us
+[23745600 us] SCHEDULER: Scheduler has nothing to do for 539620 us
+[24285220 us] DRIVER: Interrupt from disk, processor was idle
+[24285220 us] DRIVER: Completed I/O (WRITE) for buffer (9000:4500000)
+[24285270 us] ... worked for 50 us in disk interrupt handler
+[24285270 us] SCHEDULER: Scheduler has nothing to do, exit
+
+FLOOK: total time 24285270 us, total seek time 23318000 us
+
+====================================================================================================
+Comparison of device strategies
+Strategy | Total time, us | Seek time, us | Disk requests
+FIFO | 28394770 | 27395500 | 31
+LOOK | 23410770 | 22427500 | 31
+FLOOK | 24285270 | 23318000 | 31
+
+Process finished with exit code 0
